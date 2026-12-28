@@ -150,7 +150,7 @@
   .btnRow{flex-wrap:wrap}
   .btnRow button{flex:1 1 44%}
   /* ---------- spectator / projector ---------- */
-  #specBar{display:none;align-items:center;gap:10px;padding:8px 2px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #specBar{display:none;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 2px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #specBar button{min-height:48px;padding:8px 18px;border-radius:999px;cursor:pointer;
     border:1px solid rgba(255,207,135,.6);background:rgba(255,196,96,.14);color:#ffe2ae;
     font:600 17px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
@@ -166,6 +166,38 @@
   body.spectator #msg{font-size:27px;font-weight:600;min-height:40px}
   body.spectator #resultBody .primary,body.spectator #resultBody .ghost{display:none}
   body.spectator .card h2{font-size:44px}
+  /* ---------- pocket dopamine cam ---------- */
+  #dopamineCam{position:fixed;z-index:15;right:10px;top:118px;width:min(47vw,212px);
+    border-radius:18px;overflow:hidden;pointer-events:none;opacity:0;
+    border:1.5px solid rgba(255,207,135,.85);background:#07130f;
+    box-shadow:0 18px 44px rgba(0,0,0,.68),0 0 34px rgba(255,180,80,.22);
+    transform:translateY(-10px) scale(.95);transition:transform .18s ease-out}
+  #dopamineCam.show{transform:translateY(0) scale(1)}
+  #dopamineCam.show.pulse{transform:translateY(0) scale(1.028)}
+  #dopamineCam.scratch{border-color:rgba(230,110,90,.9);box-shadow:0 18px 44px rgba(0,0,0,.68),0 0 26px rgba(200,60,40,.22)}
+  #dopamineCam.win{border-color:#ffe2ae;box-shadow:0 20px 52px rgba(0,0,0,.72),0 0 54px rgba(255,196,96,.45)}
+  #camCanvas{display:block;width:100%;aspect-ratio:4/3}
+  #camLabel{position:absolute;left:10px;top:8px;font-size:11px;font-weight:600;letter-spacing:.24em;
+    text-transform:uppercase;color:rgba(255,226,174,.92);text-shadow:0 1px 5px rgba(0,0,0,.9)}
+  #dopamineCam.scratch #camLabel{color:#ffb3a3}
+  #camBanner{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:7px;
+    padding:16px 10px 8px;font-size:16.5px;font-weight:600;letter-spacing:.05em;color:#ffe9bd;
+    background:linear-gradient(180deg,rgba(0,0,0,0),rgba(2,6,5,.88) 55%);
+    text-shadow:0 1px 5px rgba(0,0,0,.95);transform-origin:50% 100%;transition:transform .14s ease-out}
+  #camBanner.pop{transform:scale(1.07)}
+  #dopamineCam.scratch #camBanner{color:#ffc4b8}
+  #camDot{flex:0 0 auto;width:19px;height:19px;border-radius:50%;display:inline-flex;align-items:center;
+    justify-content:center;font-size:10.5px;font-weight:700;color:#1c1c1c;background:#fff;
+    box-shadow:inset -2px -2px 3px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.6)}
+  body.spectator #dopamineCam{right:20px;top:auto;bottom:92px;width:min(46vw,640px);border-radius:24px}
+  body.spectator #camCanvas{aspect-ratio:16/10}
+  body.spectator #camLabel{left:18px;top:14px;font-size:17px}
+  body.spectator #camBanner{gap:12px;padding:34px 20px 16px;font-size:clamp(26px,3.4vw,42px)}
+  body.spectator #camDot{width:38px;height:38px;font-size:19px}
+  @media (prefers-reduced-motion:reduce){
+    #dopamineCam,#camBanner{transition:none}
+    #dopamineCam,#dopamineCam.show,#dopamineCam.show.pulse{transform:none}
+  }
   /* ---------- lobby / queue ---------- */
   #queueBar{display:none;text-align:center;font-size:15.5px;letter-spacing:.06em;
     color:rgba(243,233,210,.82);padding:1px 4px 3px}
@@ -227,9 +259,16 @@
   <div id="specBar">
     <span id="specStatus">Spectator</span>
     <span id="specRotate">Rotate device for the full table</span>
+    <button id="specCamBtn">Pocket cam: On</button>
     <button id="fsBtn">Fullscreen</button>
     <button id="specLeaveBtn">Leave</button>
   </div>
+</div>
+
+<div id="dopamineCam" aria-hidden="true">
+  <canvas id="camCanvas"></canvas>
+  <div id="camLabel">Pocket cam</div>
+  <div id="camBanner"><span id="camDot"></span><span id="camText"></span></div>
 </div>
 
 <div id="overlay">
@@ -297,12 +336,15 @@
           <button data-diff="hard">Hard</button>
         </div>
       </div>
+      <button class="ghost" id="camToggleBtn">Pocket cam: On</button>
       <button class="primary" id="startBtn">Break ’em</button>
       <button class="ghost" id="resumeBtn" style="display:none">Back to game</button>
       <p class="howto"><b>Drag the table</b> to aim, tap <b>‹ ›</b> for fine aim, then
         <b>drag the power bar and release</b> to shoot. Tap the cue ball to set follow, draw, or side spin.
         Scratch or foul and your opponent gets ball in hand — drag it anywhere, then tap <b>Set ball</b>.
-        For <b>Online</b>, one of you hosts and shares the join code or link; the other joins from any device.</p>
+        For <b>Online</b>, one of you hosts and shares the join code or link; the other joins from any device.
+        Sinking a ball triggers the <b>pocket cam</b> — a slow-motion close-up replay of the drop,
+        biggest on the projector screen. Toggle it above.</p>
       <p class="foot">One self-contained file — drop it on GitHub Pages as index.html.</p>
     </div>
     <div id="resultBody" style="display:none">
@@ -353,6 +395,18 @@ var aim = -Math.PI / 2;     // aim angle, up-table
 var power = 0, charging = false;
 var spin = {x:0, y:0};      // -1..1 strike point (y>0 = follow)
 var guideOn = true, soundOn = true;
+/* pocket dopamine cam: cosmetic replay inset, purely client-side */
+var camOn = true;
+var camReduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+if (window.matchMedia){
+  var camMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (camMq.addEventListener) camMq.addEventListener("change", function(e){ camReduced = e.matches; });
+}
+var trails = {};            // ball number -> recent {x,y,vx,vy,t} samples while rolling
+var camQueue = [], camCurrent = null, camLastEvent = null;
+var camEl = document.getElementById("dopamineCam");
+var camCanvas = document.getElementById("camCanvas");
+var camCtx = camCanvas.getContext("2d");
 var aiToken = 0;
 /* online (WebRTC peer-to-peer via PeerJS cloud signaling; host is authoritative) */
 var net = {role:null, myIndex:0, myId:null, code:null, peer:null, conn:null, connected:false,
@@ -363,6 +417,7 @@ function isOnline(){ return G && G.opp === "online"; }
 
 function newGame(mode, opp, diff){
   aiToken++;
+  trails = {}; clearPocketCam();
   G = {
     mode: mode, opp: opp, diff: diff,
     players: [
@@ -482,6 +537,7 @@ function ballClick(impact){
 function shoot(p){
   if (!G || G.moving || G.over || !cue().active) return;
   var speed = 180 + p * 1250;
+  trails = {};
   var c = cue();
   c.vx = Math.cos(aim) * speed; c.vy = Math.sin(aim) * speed;
   G.moving = true; G.ballInHand = false;
@@ -521,6 +577,7 @@ function lowestBall(){
   return act.reduce(function(a,b){ return b.n < a.n ? b : a; });
 }
 function stepPhysics(dt){
+  recordTrails();
   var sub = 4, h = dt / sub, s, i, j, b;
   for (s = 0; s < sub; s++){
     for (i = 0; i < G.balls.length; i++){
@@ -536,7 +593,7 @@ function stepPhysics(dt){
       // pockets
       for (j = 0; j < POCKETS.length; j++){
         var pk = POCKETS[j];
-        if (Math.hypot(b.x - pk.x, b.y - pk.y) < pk.r - 2){ pocketBall(b); break; }
+        if (Math.hypot(b.x - pk.x, b.y - pk.y) < pk.r - 2){ pocketBall(b, pk); break; }
       }
       if (!b.active) continue;
       // cushions
@@ -591,14 +648,400 @@ function applySpin(){
     c.vy += d.y * spin.y * 210 + d.x * spin.x * 60;
   }
 }
-function pocketBall(b){
+function pocketBall(b, pk){
+  pk = pk || nearestPocket(b.x, b.y);
+  var ev = makePocketEvent(b, pk, b.x, b.y, b.vx, b.vy, null);
   b.active = false; b.vx = 0; b.vy = 0;
   click(0.55, 700, 0.12);
   setTimeout(function(){ click(0.3, 420, 0.1); }, 90);
-  if (!G.shot) return;
-  if (b.n === 0) G.shot.cuePocketed = true;
-  else G.shot.pocketed.push(b.n);
+  if (G.shot){
+    if (b.n === 0) G.shot.cuePocketed = true;
+    else G.shot.pocketed.push(b.n);
+  }
+  queuePocketCam(ev);
 }
+/* ---------------- pocket dopamine cam ----------------
+   Cosmetic only: replays the sink up close from the ball's recorded
+   trajectory. Never touches physics, rules, or the sync protocol;
+   every screen triggers it locally (pocket event, or an active-flag
+   change arriving via pos/state sync). */
+function recordTrails(){
+  var now = performance.now();
+  G.balls.forEach(function(b){
+    if (!b.active) return;
+    if (Math.hypot(b.vx, b.vy) < 6 && trails[b.n] && trails[b.n].length) return;
+    var tr = trails[b.n] || (trails[b.n] = []);
+    tr.push({x:b.x, y:b.y, vx:b.vx, vy:b.vy, t:now});
+    while (tr.length && now - tr[0].t > 500) tr.shift();
+    if (tr.length > 48) tr.splice(0, tr.length - 48);
+  });
+}
+function nearestPocket(x, y){
+  var best = POCKETS[0], bd = Infinity;
+  POCKETS.forEach(function(pk){
+    var d = Math.hypot(x - pk.x, y - pk.y);
+    if (d < bd){ bd = d; best = pk; }
+  });
+  return best;
+}
+function shooterInfo(){
+  var side = G.shot ? G.shot.shooter : G.current;
+  var name = null;
+  if (isOnline() && typeof lobby !== "undefined" && lobby && lobby.started){
+    var id = currentShooterId();
+    if (id) name = playerName(id);
+  }
+  if (!name && G.players[side]) name = G.players[side].name;
+  return {side:side, name:name || "Player"};
+}
+function snapshotTrail(n, x, y, vx, vy, pk){
+  var now = performance.now();
+  var pts = (trails[n] || []).filter(function(q){ return now - q.t <= 460; })
+    .map(function(q){ return {x:q.x, y:q.y, vx:q.vx, vy:q.vy, t:q.t}; });
+  pts.push({x:x, y:y, vx:vx, vy:vy, t:now});
+  var speed = Math.max(Math.hypot(vx, vy), 200);
+  var ux = vx / (Math.hypot(vx, vy) || 1), uy = vy / (Math.hypot(vx, vy) || 1);
+  if (Math.hypot(vx, vy) < 1){ var dd = Math.hypot(pk.x - x, pk.y - y) || 1; ux = (pk.x - x) / dd; uy = (pk.y - y) / dd; }
+  // carry the approach through to the pocket mouth
+  var distPk = Math.hypot(pk.x - x, pk.y - y);
+  if (distPk > 7)
+    pts.push({x:pk.x - ux * 2, y:pk.y - uy * 2, vx:vx, vy:vy,
+              t:now + (distPk - 2) / speed * 1000});
+  // drop a stationary prefix (ball sitting before it was struck)
+  while (pts.length > 2 && Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) < 1.2) pts.shift();
+  // guarantee enough approach to read on screen: extend back along travel
+  var path = 0, i;
+  for (i = 1; i < pts.length; i++) path += Math.hypot(pts[i].x - pts[i-1].x, pts[i].y - pts[i-1].y);
+  if (path < 62){
+    var f = pts[0], fv = Math.hypot(f.vx, f.vy);
+    var dx = fv > 1 ? f.vx / fv : ux, dy = fv > 1 ? f.vy / fv : uy;
+    var ext = 62 - path;
+    pts.unshift({x:f.x - dx * ext, y:f.y - dy * ext, vx:f.vx, vy:f.vy,
+                 t:f.t - ext / Math.max(fv, 220) * 1000});
+  }
+  var endT = pts[pts.length - 1].t;
+  pts.forEach(function(q){ q.rt = (q.t - endT) / 1000; });   // seconds before the drop, <= 0
+  return pts;
+}
+function makePocketEvent(b, pk, x, y, vx, vy, shooterOverride){
+  var sh = shooterOverride || shooterInfo();
+  var speed = Math.hypot(vx, vy);
+  var ux, uy;
+  if (speed > 1){ ux = vx / speed; uy = vy / speed; }
+  else { var dd = Math.hypot(pk.x - x, pk.y - y) || 1; ux = (pk.x - x) / dd; uy = (pk.y - y) / dd; }
+  var shot = G.shot;
+  var cleared = shot ? shot.clearedBefore : isCleared(sh.side);
+  var onBreak = shot ? shot.isBreak : G.isBreak;
+  var winCandidate = false;
+  if (G.mode === "8" && b.n === 8 && cleared && !onBreak) winCandidate = true;
+  if (G.mode === "9" && b.n === 9){
+    var low = Math.min.apply(null, activeObjects().map(function(o){ return o.n; }).concat([9]));
+    if (!shot || shot.first === null || shot.first === low) winCandidate = true;
+  }
+  var trail = snapshotTrail(b.n, x, y, vx, vy, pk);
+  return {
+    n:b.n, scratch:b.n === 0,
+    pocket:{x:pk.x, y:pk.y, r:pk.r},
+    capture:{x:x, y:y}, u:{x:ux, y:uy}, speed:speed,
+    lateral:(x - pk.x) * -uy + (y - pk.y) * ux,   // offset from centre line: lip interaction
+    trail:trail, fallFrom:trail[trail.length - 1],
+    others:G.balls.filter(function(o){ return o.active && o.n !== b.n; })
+      .map(function(o){ return {n:o.n, x:o.x, y:o.y, vx:o.vx, vy:o.vy}; }),
+    shooterSide:sh.side, shooterName:sh.name,
+    early8:G.mode === "8" && b.n === 8 && !cleared && !onBreak,
+    onBreak8:G.mode === "8" && b.n === 8 && onBreak,
+    winCandidate:winCandidate, win:false,
+    priority:b.n === 0 ? 1 : winCandidate ? 4 : (b.n === 8 || b.n === 9) ? 3 : 2,
+    created:performance.now(), thunked:false, burstAt:0,
+    viewW:Math.max(172, Math.min(238, 168 + speed * 0.065))
+  };
+}
+function camBannerText(ev){
+  if (ev.scratch) return "Scratch — cue ball down";
+  if (ev.win) return ev.shooterName + (ev.shooterName === "You" ? " win" : " wins") +
+                     "! The " + ev.n + " drops!";
+  if (ev.onBreak8) return "8 on the break!";
+  if (ev.early8) return "The 8 drops…";
+  return ev.shooterName + (ev.shooterName === "You" ? " sink" : " sinks") + " the " + ev.n + "!";
+}
+function queuePocketCam(ev){
+  if (!ev) return;
+  camLastEvent = ev;
+  if (!camOn) return;
+  var dup = function(o){ return o && o.n === ev.n && performance.now() - o.created < 900; };
+  if (dup(camCurrent) || camQueue.some(dup)) return;
+  if (!camCurrent){ startPocketCam(ev); return; }
+  // a money ball jumps a lesser replay that's already had its moment
+  if (ev.priority >= 3 && ev.priority > camCurrent.priority && !camCurrent.win &&
+      performance.now() - camCurrent.start > 380){
+    camCurrent = null;
+    startPocketCam(ev);
+    return;
+  }
+  // queue in priority order, capped so a big break doesn't spam replays
+  var i = 0;
+  while (i < camQueue.length && camQueue[i].priority >= ev.priority) i++;
+  camQueue.splice(i, 0, ev);
+  if (camQueue.length > 2) camQueue.length = 2;
+}
+function startPocketCam(ev){
+  camCurrent = ev;
+  ev.start = performance.now();
+  ev.thunked = false; ev.burstAt = 0;
+  var trailDur = Math.max(0.08, -ev.trail[0].rt);
+  ev.trailDur = trailDur;
+  if (camReduced){
+    ev.approachDur = 0; ev.fallDur = 0; ev.total = 1050;
+  } else {
+    ev.approachDur = Math.max(380, Math.min(720, trailDur * 1000 / 0.5));  // ~0.5x slow motion
+    ev.fallDur = 430;
+    ev.total = ev.approachDur + ev.fallDur + (ev.win ? 950 : 480) + 220;
+  }
+  camEl.className = "show" + (ev.scratch ? " scratch" : "") + (ev.win ? " win" : "");
+  camEl.style.opacity = "0";
+  document.getElementById("camLabel").textContent =
+    ev.scratch ? "Scratch" : ev.win ? "Winner" : "Pocket cam";
+  document.getElementById("camText").textContent = camBannerText(ev);
+  var dot = document.getElementById("camDot");
+  if (ev.n === 0){ dot.style.background = "#f7f2e4"; dot.textContent = ""; }
+  else {
+    var c = COLORS[ev.n];
+    dot.style.background = ev.n > 8
+      ? "linear-gradient(180deg,#fff 22%," + c + " 22%," + c + " 78%,#fff 78%)" : c;
+    dot.textContent = ev.n;
+  }
+  document.getElementById("camBanner").classList.remove("pop");
+  sizeCamCanvas();
+}
+function finishPocketCam(){
+  camCurrent = null;
+  camEl.classList.remove("show", "pulse");
+  camEl.style.opacity = "0";
+  if (camOn && camQueue.length){
+    var next = camQueue.shift();
+    setTimeout(function(){ if (camOn && !camCurrent) startPocketCam(next); }, 90);
+  }
+}
+function clearPocketCam(){
+  camQueue = []; camCurrent = null; camLastEvent = null;
+  if (camEl){ camEl.classList.remove("show", "pulse"); camEl.style.opacity = "0"; }
+}
+function sizeCamCanvas(){
+  var w = camCanvas.clientWidth, h = camCanvas.clientHeight;
+  if (!w || !h) return;
+  var d = Math.min(window.devicePixelRatio || 1, 2);
+  if (camCanvas.width !== Math.round(w * d) || camCanvas.height !== Math.round(h * d)){
+    camCanvas.width = Math.round(w * d);
+    camCanvas.height = Math.round(h * d);
+  }
+}
+/* called when the game ends: upgrade a money-ball replay to the win
+   celebration (or replay it if it already finished). Returns how long
+   the result card should wait so the celebration is seen. */
+function noteGameEnd(winnerSide){
+  var ev = camLastEvent;
+  if (!ev || (ev.n !== 8 && ev.n !== 9) || ev.shooterSide !== winnerSide) return 650;
+  if (ev.win) return camCurrent === ev ? 1100 : 650;
+  ev.win = true; ev.priority = 5;
+  if (!camOn) return 650;
+  var now = performance.now();
+  if (camCurrent === ev){
+    camEl.classList.add("win");
+    document.getElementById("camLabel").textContent = "Winner";
+    document.getElementById("camText").textContent = camBannerText(ev);
+    ev.total = Math.max(ev.total, now - ev.start + 1150);
+    if (ev.thunked && !ev.burstAt) ev.burstAt = now;
+    return 1500;
+  }
+  if (camQueue.indexOf(ev) >= 0) return 1500;
+  if (now - ev.created < 7000){
+    camQueue = [ev];
+    if (camCurrent) finishPocketCam(); else startPocketCam(camQueue.shift());
+    return 1700;
+  }
+  return 650;
+}
+function camThunk(ev){
+  document.getElementById("camBanner").classList.add("pop");
+  setTimeout(function(){ document.getElementById("camBanner").classList.remove("pop"); }, 190);
+  if (!AC || !soundOn) return;   // only if audio already unlocked by a tap
+  if (ev.scratch) click(0.22, 240, 0.12);
+  else {
+    click(ev.win ? 0.5 : 0.34, 390, 0.13);
+    setTimeout(function(){ click(0.16, 270, 0.1); }, 70);
+  }
+}
+function trailPosAt(ev, rt){
+  var pts = ev.trail;
+  if (rt <= pts[0].rt) return pts[0];
+  for (var i = 1; i < pts.length; i++){
+    if (rt <= pts[i].rt){
+      var a = pts[i-1], b = pts[i], span = (b.rt - a.rt) || 1;
+      var f = Math.max(0, Math.min(1, (rt - a.rt) / span));
+      return {x:a.x + (b.x - a.x) * f, y:a.y + (b.y - a.y) * f};
+    }
+  }
+  return pts[pts.length - 1];
+}
+function camRand(seed){ var v = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
+function drawPocketCam(now){
+  var ev = camCurrent;
+  if (!ev) return;
+  var e = now - ev.start;
+  if (e >= ev.total){ finishPocketCam(); return; }
+  sizeCamCanvas();
+  var cw = camCanvas.width, ch = camCanvas.height;
+  if (!cw || !ch) return;
+  // fade in / out (JS-driven so it tracks the timeline exactly)
+  var fadeIn = camReduced ? 220 : 150;
+  camEl.style.opacity = String(Math.max(0, Math.min(1,
+    e / fadeIn, (ev.total - e) / 220)));
+  var dropAt = ev.approachDur + ev.fallDur * 0.55;
+  if (!ev.thunked && e >= (camReduced ? 60 : dropAt)){
+    ev.thunked = true; ev.thunkAt = now;
+    if (!ev.scratch) ev.burstAt = now;
+    camEl.classList.add("pulse");
+    setTimeout(function(){ camEl.classList.remove("pulse"); }, 170);
+    if (!camReduced) camThunk(ev);
+  }
+  var c = camCtx, pk = ev.pocket;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = "#07130f"; c.fillRect(0, 0, cw, ch);
+  var scaleF = cw / ev.viewW;
+  var cx = Math.max(cw * 0.34, Math.min(cw * 0.66, cw / 2 + ev.u.x * cw * 0.11));
+  var cy = Math.max(ch * 0.34, Math.min(ch * 0.60, ch / 2 + ev.u.y * ch * 0.11));
+  c.save();
+  c.translate(cx, cy); c.scale(scaleF, scaleF); c.translate(-pk.x, -pk.y);
+  // zoomed table: wood, cushion, cloth
+  c.fillStyle = "#4c2a15"; c.fillRect(-RAIL, -RAIL, TW, TH);
+  c.fillStyle = "#2c1a0c"; roundRectOn(c, -9, -9, W + 18, H + 18, 16); c.fill();
+  var felt = c.createRadialGradient(pk.x, pk.y, 10, pk.x, pk.y, ev.viewW * 0.75);
+  felt.addColorStop(0, "#147a5e"); felt.addColorStop(0.6, "#0b5a44"); felt.addColorStop(1, "#063d2e");
+  c.fillStyle = felt; roundRectOn(c, 0, 0, W, H, 10); c.fill();
+  c.strokeStyle = "rgba(255,255,255,.13)"; c.lineWidth = 1.4;
+  c.beginPath(); c.moveTo(0, H * 0.72); c.lineTo(W, H * 0.72); c.stroke();
+  var lamp = c.createRadialGradient(pk.x, pk.y, 4, pk.x, pk.y, ev.viewW * 0.55);
+  lamp.addColorStop(0, "rgba(255,205,120,.20)"); lamp.addColorStop(1, "rgba(255,205,120,0)");
+  c.fillStyle = lamp; c.fillRect(pk.x - ev.viewW, pk.y - ev.viewW, ev.viewW * 2, ev.viewW * 2);
+  // where in the replay are we?
+  var rt, fallP = 0, ballPos, ballR = BR, ballDark = 0, ballAlpha = 1;
+  if (camReduced){
+    rt = 0; fallP = 1;
+    ballPos = {x:pk.x, y:pk.y + 3}; ballR = BR * 0.58; ballDark = 0.72; ballAlpha = 0.9;
+  } else if (e < ev.approachDur){
+    rt = -ev.trailDur + (e / ev.approachDur) * ev.trailDur;
+    ballPos = trailPosAt(ev, rt);
+  } else {
+    rt = 0;
+    fallP = Math.min(1, (e - ev.approachDur) / ev.fallDur);
+    var ease = fallP * (2 - fallP), drop = fallP * fallP;   // gravity: depth accelerates
+    var wob = Math.sin(fallP * Math.PI * 2.2) * (1 - fallP) *
+              Math.max(-2.4, Math.min(2.4, ev.lateral * 0.18));   // lip rattle
+    ballPos = {
+      x:ev.fallFrom.x + (pk.x + ev.u.x * 2 - ev.fallFrom.x) * ease - ev.u.y * wob,
+      y:ev.fallFrom.y + (pk.y + ev.u.y * 2 + 3.5 - ev.fallFrom.y) * ease + ev.u.x * wob
+    };
+    ballR = BR * (1 - 0.44 * drop);
+    ballDark = 0.78 * drop;
+    ballAlpha = 1 - 0.22 * fallP;
+  }
+  var otherT = e < ev.approachDur && !camReduced ? rt
+             : Math.min(0.18, Math.max(0, (e - ev.approachDur) / 1000) * 0.5);
+  // neighbouring balls, extrapolated along their capture velocity
+  ev.others.forEach(function(o){
+    var ox = o.x + o.vx * otherT * 0.92, oy = o.y + o.vy * otherT * 0.92;
+    if (Math.hypot(ox - pk.x, oy - pk.y) > ev.viewW * 0.85) return;
+    c.beginPath(); c.ellipse(ox + 3, oy + 5, BR * 0.95, BR * 0.8, 0, 0, 7);
+    c.fillStyle = "rgba(0,0,0,.35)"; c.fill();
+    drawBallOn(c, ox, oy, o.n, BR, 1, 0);
+  });
+  // the hole
+  var hole = c.createRadialGradient(pk.x, pk.y, 2, pk.x, pk.y, pk.r);
+  hole.addColorStop(0, "#000"); hole.addColorStop(0.78, "#050505"); hole.addColorStop(1, "#2a1808");
+  c.beginPath(); c.arc(pk.x, pk.y, pk.r, 0, 7); c.fillStyle = hole; c.fill();
+  // motion streak + ghosts on the approach
+  if (!camReduced && e < ev.approachDur){
+    c.strokeStyle = ev.scratch ? "rgba(255,180,160,.30)" : "rgba(255,214,140,.38)";
+    c.lineWidth = 3.4; c.lineCap = "round";
+    c.beginPath();
+    var started = false;
+    ev.trail.forEach(function(q){
+      if (q.rt > rt) return;
+      if (!started){ c.moveTo(q.x, q.y); started = true; } else c.lineTo(q.x, q.y);
+    });
+    c.lineTo(ballPos.x, ballPos.y); c.stroke(); c.lineCap = "butt";
+    [0.045, 0.09].forEach(function(back, gi){
+      if (rt - back < -ev.trailDur) return;
+      var g = trailPosAt(ev, rt - back);
+      drawBallOn(c, g.x, g.y, ev.n, BR, gi === 0 ? 0.20 : 0.10, 0);
+    });
+  }
+  // ball shadow, then the ball (clipped by the hole as it falls in)
+  c.beginPath();
+  c.ellipse(ballPos.x + 3 * (1 - fallP), ballPos.y + 5 * (1 - fallP) + 2 * fallP,
+            ballR * 0.95, ballR * 0.8, 0, 0, 7);
+  c.fillStyle = "rgba(0,0,0," + (0.35 - 0.12 * fallP) + ")"; c.fill();
+  c.save();
+  if (fallP > 0.12){ c.beginPath(); c.arc(pk.x, pk.y, pk.r - 0.5, 0, 7); c.clip(); }
+  drawBallOn(c, ballPos.x, ballPos.y, ev.n, ballR, ballAlpha, ballDark);
+  c.restore();
+  // rim: brass ring, lip flash where it caught the edge, thunk ripple
+  var rimFlash = camReduced ? 0 : Math.sin(Math.min(1, fallP) * Math.PI);
+  c.beginPath(); c.arc(pk.x, pk.y, pk.r, 0, 7);
+  c.strokeStyle = ev.scratch ? "rgba(230,140,115,.85)" : "rgba(232,196,120,.95)";
+  c.lineWidth = 2.4 + rimFlash * 1.6; c.stroke();
+  if (rimFlash > 0.05 && Math.abs(ev.lateral) > 3.5){
+    var la = Math.atan2(ev.capture.y - pk.y, ev.capture.x - pk.x);
+    c.beginPath(); c.arc(pk.x, pk.y, pk.r + 1, la - 0.7, la + 0.7);
+    c.strokeStyle = "rgba(255,240,200," + (0.75 * rimFlash) + ")";
+    c.lineWidth = 3.6; c.stroke();
+  }
+  if (ev.thunked && !camReduced){
+    var age = (now - ev.thunkAt) / 1000;
+    [0, ev.win ? 0.13 : 0.1].forEach(function(delay, ri){
+      var a2 = age - delay;
+      if (a2 < 0 || a2 > 0.6) return;
+      c.beginPath(); c.arc(pk.x, pk.y, pk.r + 4 + a2 * 74, 0, 7);
+      c.strokeStyle = ev.scratch
+        ? "rgba(230,120,95," + (0.4 * (1 - a2 / 0.6)) + ")"
+        : "rgba(255,207,135," + ((ri ? 0.35 : 0.6) * (1 - a2 / 0.6)) + ")";
+      c.lineWidth = 2.6; c.stroke();
+    });
+  }
+  // restrained gold burst (bigger for the winner)
+  if (ev.burstAt && !camReduced){
+    var bAge = (now - ev.burstAt) / 1000;
+    var count = ev.win ? 44 : 13;
+    for (var i = 0; i < count; i++){
+      var seed = ev.n * 97 + i * 37 + (ev.win ? 1000 : 0);
+      var ang = camRand(seed) * Math.PI * 2;
+      var spd = (ev.win ? 42 : 30) + camRand(seed + 1) * (ev.win ? 78 : 46);
+      var life = 0.55 + camRand(seed + 2) * 0.45;
+      if (bAge > life) continue;
+      var px2 = pk.x + Math.cos(ang) * spd * bAge;
+      var py2 = pk.y + Math.sin(ang) * spd * bAge + 68 * bAge * bAge;
+      c.beginPath();
+      c.arc(px2, py2, 1.1 + camRand(seed + 3) * 1.7, 0, 7);
+      c.fillStyle = (i % 3 === 0 ? "rgba(255,242,204," : "rgba(255,196,96,") +
+                    (0.9 * (1 - bAge / life)) + ")";
+      c.fill();
+    }
+  }
+  c.restore();
+  // vignette
+  var vig = c.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.42,
+                                   cw / 2, ch / 2, Math.max(cw, ch) * 0.78);
+  vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,.38)");
+  c.fillStyle = vig; c.fillRect(0, 0, cw, ch);
+}
+function roundRectOn(c, x, y, w, h, r){
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
 function respot(n){
   var b = ball(n); if (!b) return;
   var spots = [[W/2, H*0.25],[W/2, H*0.35],[W/2, H*0.15],[W/2-40, H*0.25],[W/2+40, H*0.25],[W/2, H*0.5]];
@@ -805,7 +1248,8 @@ function endGame(title, text, winnerSide){
   document.getElementById("menuBody").style.display = "none";
   document.getElementById("resultBody").style.display = "block";
   overlayReason = "result";
-  setTimeout(function(){ document.getElementById("overlay").classList.remove("hidden"); }, 650);
+  var camWait = noteGameEnd(G.result.winnerSide);
+  setTimeout(function(){ document.getElementById("overlay").classList.remove("hidden"); }, camWait);
 }
 
 /* ---------------- AI ---------------- */
@@ -972,32 +1416,38 @@ function roundRect(x, y, w, h, r){
   ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r);
   ctx.closePath();
 }
-function drawBall(b){
-  ctx.save();
-  ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, 7); ctx.clip();
-  if (b.n === 0){
-    ctx.fillStyle = "#f7f2e4"; ctx.fillRect(b.x-BR, b.y-BR, BR*2, BR*2);
-    if (spin.x || spin.y){ ctx.fillStyle = "#c0392b";
-      ctx.beginPath(); ctx.arc(b.x + spin.x*BR*0.6, b.y - spin.y*BR*0.6, 2.2, 0, 7); ctx.fill(); }
-  } else if (b.n > 8){
-    ctx.fillStyle = "#f7f2e4"; ctx.fillRect(b.x-BR, b.y-BR, BR*2, BR*2);
-    ctx.fillStyle = COLORS[b.n]; ctx.fillRect(b.x-BR, b.y-BR*0.55, BR*2, BR*1.1);
+function drawBall(b){ drawBallOn(ctx, b.x, b.y, b.n, BR, 1, 0); }
+function drawBallOn(c, x, y, n, r, alpha, dark){
+  c.save();
+  c.globalAlpha = alpha;
+  c.beginPath(); c.arc(x, y, r, 0, 7); c.clip();
+  if (n === 0){
+    c.fillStyle = "#f7f2e4"; c.fillRect(x-r, y-r, r*2, r*2);
+    if (c === ctx && (spin.x || spin.y)){ c.fillStyle = "#c0392b";
+      c.beginPath(); c.arc(x + spin.x*r*0.6, y - spin.y*r*0.6, r*0.19, 0, 7); c.fill(); }
+  } else if (n > 8){
+    c.fillStyle = "#f7f2e4"; c.fillRect(x-r, y-r, r*2, r*2);
+    c.fillStyle = COLORS[n]; c.fillRect(x-r, y-r*0.55, r*2, r*1.1);
   } else {
-    ctx.fillStyle = COLORS[b.n]; ctx.fillRect(b.x-BR, b.y-BR, BR*2, BR*2);
+    c.fillStyle = COLORS[n]; c.fillRect(x-r, y-r, r*2, r*2);
   }
-  if (b.n > 0){
-    ctx.beginPath(); ctx.arc(b.x, b.y, BR*0.58, 0, 7); ctx.fillStyle = "#fbf7ea"; ctx.fill();
-    ctx.fillStyle = "#1c1c1c"; ctx.font = "700 " + (b.n > 9 ? 9.5 : 11) + "px system-ui,sans-serif";
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(String(b.n), b.x, b.y + 0.5);
+  if (n > 0){
+    c.beginPath(); c.arc(x, y, r*0.58, 0, 7); c.fillStyle = "#fbf7ea"; c.fill();
+    c.fillStyle = "#1c1c1c";
+    c.font = "700 " + (r * (n > 9 ? 0.83 : 0.96)) + "px system-ui,sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(String(n), x, y + r*0.04);
   }
-  var shine = ctx.createRadialGradient(b.x-BR*0.38, b.y-BR*0.42, 1, b.x, b.y, BR*1.25);
+  var shine = c.createRadialGradient(x-r*0.38, y-r*0.42, 1, x, y, r*1.25);
   shine.addColorStop(0, "rgba(255,255,255,.75)"); shine.addColorStop(0.35, "rgba(255,255,255,.12)");
   shine.addColorStop(1, "rgba(0,0,0,.28)");
-  ctx.fillStyle = shine; ctx.fillRect(b.x-BR, b.y-BR, BR*2, BR*2);
-  ctx.restore();
-  ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, 7);
-  ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1; ctx.stroke();
+  c.fillStyle = shine; c.fillRect(x-r, y-r, r*2, r*2);
+  if (dark > 0){ c.fillStyle = "rgba(0,0,0," + dark + ")"; c.fillRect(x-r, y-r, r*2, r*2); }
+  c.restore();
+  c.save(); c.globalAlpha = alpha;
+  c.beginPath(); c.arc(x, y, r, 0, 7);
+  c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = Math.max(0.7, r * 0.08); c.stroke();
+  c.restore();
 }
 function drawAim(){
   var c = cue(), dx = Math.cos(aim), dy = Math.sin(aim);
@@ -1077,6 +1527,7 @@ function loop(now){
     }
   }
   draw();
+  drawPocketCam(now);
   requestAnimationFrame(loop);
 }
 
@@ -1206,6 +1657,19 @@ var guideBtn = document.getElementById("guideBtn");
 guideBtn.addEventListener("click", function(){
   guideOn = !guideOn; guideBtn.classList.toggle("on", guideOn);
 });
+function updateCamToggleUI(){
+  var label = "Pocket cam: " + (camOn ? "On" : "Off");
+  document.getElementById("camToggleBtn").textContent = label;
+  document.getElementById("specCamBtn").textContent = label;
+}
+function setCamOn(v){
+  camOn = v;
+  if (!camOn) clearPocketCam();
+  updateCamToggleUI();
+}
+document.getElementById("camToggleBtn").addEventListener("click", function(){ setCamOn(!camOn); });
+document.getElementById("specCamBtn").addEventListener("click", function(){ setCamOn(!camOn); });
+updateCamToggleUI();
 var soundBtn = document.getElementById("soundBtn");
 soundBtn.addEventListener("click", function(){
   soundOn = !soundOn; soundBtn.textContent = soundOn ? "🔊" : "🔇";
@@ -1372,8 +1836,11 @@ function sanitizeLobby(l){
     breaker: l.breaker === 1 ? 1 : 0
   };
 }
-function applyBallData(data){
+function applyBallData(data, opts){
   if (!Array.isArray(data)) return;
+  var prevBalls = (opts && opts.prevBalls) || (G ? G.balls : []);
+  var detect = opts ? !!opts.detect : !!(G && (G.moving || net.awaitingState));
+  var shooter = (opts && opts.shooter) || (G && G.players ? shooterInfo() : null);
   G.balls = data.slice(0, 16).map(function(a){
     a = Array.isArray(a) ? a : [];
     return {n:Math.floor(num(a[0], 0, 0, 15)),
@@ -1381,6 +1848,20 @@ function applyBallData(data){
             vx:num(a[3], 0, -2000, 2000), vy:num(a[4], 0, -2000, 2000),
             active:!!a[5]};
   });
+  if (detect && shooter){
+    // a ball the host pocketed before our local sim got there: replay it too
+    G.balls.forEach(function(b){
+      if (b.active) return;
+      for (var i = 0; i < prevBalls.length; i++){
+        var o = prevBalls[i];
+        if (o.n === b.n && o.active){
+          queuePocketCam(makePocketEvent(o, nearestPocket(o.x, o.y),
+                                         o.x, o.y, o.vx, o.vy, shooter));
+          break;
+        }
+      }
+    });
+  }
 }
 function lobbyPayload(){
   return {players:lobby.players, queue:lobby.queue, sides:lobby.sides,
@@ -1416,6 +1897,10 @@ function broadcastLobbyOrState(){
   else netBroadcast(statePayload());
 }
 function applyState(s){
+  var prevBalls = G ? G.balls : [];
+  var prevOver = !!(G && G.over);
+  var prevShooter = (G && G.players) ? shooterInfo() : null;
+  var wasSimulating = !!(G && (G.moving || net.awaitingState));
   net.awaitingState = false; net.watchRetries = 0;
   power = 0; spin = {x:0,y:0}; updateSpinUI();
   lobby = sanitizeLobby(s.lobby);
@@ -1435,7 +1920,9 @@ function applyState(s){
                           text:String(s.result.text || "").slice(0, 160),
                           winnerSide:(s.result.winnerSide === 0 || s.result.winnerSide === 1)
                             ? s.result.winnerSide : null} : null};
-  applyBallData(s.balls);
+  if (prevOver && !s.over) clearPocketCam();   // a fresh rack: old replays are done
+  applyBallData(s.balls, {prevBalls:prevBalls, shooter:prevShooter,
+                          detect:!prevOver && (wasSimulating || !!s.over)});
   if (G.balls.some(function(b){ return b.active && (b.vx !== 0 || b.vy !== 0); })){
     G.moving = true; net.awaitingState = true;   // joined mid-shot: keep simulating
   }
@@ -1460,7 +1947,8 @@ function applyState(s){
     document.getElementById("menuBody").style.display = "none";
     document.getElementById("resultBody").style.display = "block";
     overlayReason = "result";
-    setTimeout(function(){ document.getElementById("overlay").classList.remove("hidden"); }, 500);
+    var camWait = noteGameEnd(G.result ? G.result.winnerSide : null);
+    setTimeout(function(){ document.getElementById("overlay").classList.remove("hidden"); }, camWait);
   } else if (!lobby.started){
     if (net.role === "spectator"){
       document.getElementById("overlay").classList.add("hidden");
@@ -1523,6 +2011,7 @@ function peerUnavailableMsg(){
          "Local modes still work — check your connection and try again.";
 }
 function leaveOnline(){
+  clearPocketCam();
   clearTimeout(net.joinTimer); clearTimeout(net.retryTimer);
   var role = net.role;
   net.role = null; net.connected = false; net.awaitingState = false;
@@ -1883,7 +2372,7 @@ function handleNetData(d, conn){
   else if (d.t === "pos"){ if (G && (G.moving || net.awaitingState)) applyBallData(d.balls); }
   else if (d.t === "shot"){
     if (!G || G.over) return;
-    applyBallData(d.balls);
+    applyBallData(d.balls, {detect:false});
     G.current = (d.current === 1 ? 1 : 0);
     aim = num(d.aim, aim, -Math.PI*2, Math.PI*2);
     spin = cleanSpin(d.spin);
