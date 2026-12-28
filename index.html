@@ -1,0 +1,2097 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Velvet Rail — Mobile Pool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;
+    font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;color:#f3e9d2;
+    background:
+      radial-gradient(120% 55% at 50% -8%, rgba(255,190,90,.28), rgba(255,190,90,0) 55%),
+      radial-gradient(90% 70% at 50% 115%, rgba(16,90,70,.35), rgba(0,0,0,0) 60%),
+      linear-gradient(180deg,#0a1210 0%,#060b0a 55%,#04070a 100%);
+  }
+  #app{height:100dvh;max-width:540px;margin:0 auto;display:flex;flex-direction:column;
+    padding:max(env(safe-area-inset-top,0px),6px) 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  /* ---------- header / players ---------- */
+  header{display:flex;align-items:stretch;gap:8px;padding-top:4px}
+  .player{flex:1;min-width:0;background:rgba(255,244,214,.05);border:1px solid rgba(243,233,210,.14);
+    border-radius:12px;padding:5px 9px 6px;transition:border-color .25s,background .25s}
+  .player.active{border-color:rgba(255,196,96,.85);background:rgba(255,196,96,.10);
+    box-shadow:0 0 14px rgba(255,180,80,.18) inset}
+  .player .name{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:15.5px;letter-spacing:.02em;
+    white-space:nowrap;overflow:hidden;display:flex;align-items:baseline;gap:6px}
+  .player .name .grp{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:11.5px;
+    letter-spacing:.1em;text-transform:uppercase;color:#ffcf87;margin-left:auto;flex:0 0 auto}
+  .tray{display:flex;gap:3px;min-height:15px;margin-top:3px;flex-wrap:wrap;align-items:center}
+  .tray .dot{width:15px;height:15px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    font-size:9px;font-weight:700;color:#1c1c1c;background:#fff;box-shadow:inset -2px -2px 3px rgba(0,0,0,.35)}
+  .tray .empty{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(243,233,210,.45)}
+  #menuBtn{flex:0 0 auto;align-self:center}
+  .iconBtn{width:44px;height:44px;border-radius:12px;border:1px solid rgba(243,233,210,.22);
+    background:rgba(255,244,214,.06);color:#f3e9d2;font-size:19px;cursor:pointer}
+  .iconBtn:active{background:rgba(255,196,96,.22)}
+  #msg{min-height:30px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:17px;letter-spacing:.06em;color:#ffe2ae;padding:2px 4px}
+  /* ---------- table ---------- */
+  #stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+  canvas{display:block;border-radius:26px;box-shadow:0 24px 50px rgba(0,0,0,.65),0 0 70px rgba(255,180,80,.10)}
+  #setBall{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;
+    min-height:46px;padding:10px 22px;border-radius:999px;border:1px solid #ffcf87;
+    background:rgba(20,14,4,.88);color:#ffe2ae;font:600 17px "Barlow Condensed",sans-serif;
+    letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  /* ---------- controls ---------- */
+  #controls{padding:6px 0 8px;position:relative}
+  #toolRow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .tool{height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(243,233,210,.22);
+    background:rgba(255,244,214,.06);color:#f3e9d2;font:600 15px "Barlow Condensed",sans-serif;
+    letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+  .tool:active,.tool.on{background:rgba(255,196,96,.24);border-color:rgba(255,196,96,.7)}
+  .tool .big{font-size:20px;line-height:1}
+  #aimHint{flex:1;text-align:center;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,233,210,.55)}
+  #spinBtn{position:relative;border-radius:50%;width:44px;padding:0;background:radial-gradient(circle at 35% 30%,#fff,#cfc7b4 70%,#9a917c)}
+  #spinDot{position:absolute;width:9px;height:9px;border-radius:50%;background:#c0392b;left:50%;top:50%;
+    transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+  #spinPad{position:absolute;right:2px;bottom:118px;width:132px;padding:10px;border-radius:16px;display:none;
+    background:rgba(10,16,14,.96);border:1px solid rgba(255,207,135,.45);z-index:5;text-align:center;
+    box-shadow:0 16px 40px rgba(0,0,0,.6)}
+  #spinPad.open{display:block}
+  #spinPad p{margin:0 0 8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#ffcf87}
+  #spinBall{position:relative;width:104px;height:104px;margin:0 auto;border-radius:50%;cursor:pointer;touch-action:none;
+    background:radial-gradient(circle at 35% 30%,#ffffff,#ddd5c0 65%,#a89d84);
+    box-shadow:inset -8px -10px 18px rgba(0,0,0,.25)}
+  #spinBall::before,#spinBall::after{content:"";position:absolute;background:rgba(0,0,0,.14)}
+  #spinBall::before{left:50%;top:6%;bottom:6%;width:1px}
+  #spinBall::after{top:50%;left:6%;right:6%;height:1px}
+  #spinMark{position:absolute;width:16px;height:16px;border-radius:50%;background:#c0392b;left:50%;top:50%;
+    transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  #spinPad button{margin-top:9px;min-height:38px;padding:6px 16px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(243,233,210,.35);background:transparent;color:#f3e9d2;
+    font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+  /* power */
+  #powerWrap{display:flex;align-items:center;gap:10px}
+  #powerLabel{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#ffcf87;flex:0 0 auto}
+  #power{flex:1;height:46px;border-radius:999px;position:relative;cursor:pointer;touch-action:none;
+    background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.35));
+    border:1px solid rgba(243,233,210,.25);overflow:hidden}
+  #powerFill{position:absolute;inset:0;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#2e9e6b,#e8c832 55%,#e07b24 80%,#d63a2a)}
+  #powerText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:16px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#fff;
+    text-shadow:0 1px 4px rgba(0,0,0,.8);pointer-events:none}
+  /* ---------- overlay / menu ---------- */
+  #overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;
+    background:radial-gradient(100% 60% at 50% 0%,rgba(255,190,90,.20),rgba(0,0,0,0) 55%),rgba(4,8,7,.82);
+    backdrop-filter:blur(3px)}
+  #overlay.hidden{display:none}
+  .card{width:min(430px,100%);max-height:92dvh;overflow:auto;border-radius:22px;padding:26px 24px 22px;text-align:center;
+    background:linear-gradient(180deg,#10201b,#08120f);border:1px solid rgba(255,207,135,.35);
+    box-shadow:0 30px 70px rgba(0,0,0,.7)}
+  .card h1{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:42px;line-height:1.02;margin:0;color:#ffe9bd}
+  .card h1 em{font-style:italic;font-weight:600;color:#ffcf87}
+  .card .sub{margin:8px 0 4px;font-size:16px;letter-spacing:.22em;text-transform:uppercase;color:rgba(243,233,210,.65)}
+  .card h2{font-family:"Playfair Display",Georgia,serif;font-size:30px;margin:0 0 6px;color:#ffe9bd}
+  .card .result{font-size:18px;color:rgba(243,233,210,.85);margin:0 0 6px}
+  .groupLabel{margin:18px 0 8px;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#ffcf87;text-align:left}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;min-height:52px;border-radius:14px;cursor:pointer;padding:8px 4px;
+    border:1px solid rgba(243,233,210,.25);background:rgba(255,244,214,.05);color:#f3e9d2;
+    font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.06em}
+  .seg button small{display:block;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,233,210,.55)}
+  .seg button.on{background:rgba(255,196,96,.20);border-color:#ffcf87;color:#ffe9bd}
+  .seg button.on small{color:rgba(255,226,174,.8)}
+  #diffRow{display:none}
+  #diffRow.show{display:block}
+  .primary{width:100%;min-height:56px;margin-top:22px;border:none;border-radius:999px;cursor:pointer;
+    background:linear-gradient(180deg,#ffc964,#e09a2e);color:#2a1a04;
+    font:700 21px "Barlow Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;
+    box-shadow:0 12px 28px rgba(224,154,46,.35)}
+  .primary:active{transform:translateY(1px)}
+  .ghost{width:100%;min-height:48px;margin-top:10px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(243,233,210,.35);background:transparent;color:#f3e9d2;
+    font:600 17px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+  .howto{margin:18px 0 0;font-size:15.5px;line-height:1.45;color:rgba(243,233,210,.72);text-align:left}
+  .howto b{color:#ffe2ae;font-weight:600}
+  .foot{margin:14px 0 0;font-size:13px;letter-spacing:.1em;color:rgba(243,233,210,.42)}
+  /* ---------- online panel ---------- */
+  #oppSeg button{font-size:16.5px}
+  #onlinePanel{display:none;text-align:center}
+  .onlineNote{margin:8px 0 0;font-size:14.5px;line-height:1.4;color:rgba(243,233,210,.66)}
+  #hostBtn{margin-top:14px}
+  .codeLabel{margin:16px 0 2px;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#ffcf87}
+  #joinCode{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:46px;line-height:1.1;
+    letter-spacing:.32em;text-indent:.32em;color:#ffe9bd}
+  #inviteLink{width:100%;min-height:44px;margin-top:10px;padding:8px 12px;border-radius:12px;text-align:center;
+    border:1px solid rgba(243,233,210,.3);background:rgba(0,0,0,.35);color:#ffe2ae;
+    font:500 14px "Barlow Condensed",sans-serif;letter-spacing:.04em}
+  .btnRow{display:flex;gap:8px;margin-top:8px}
+  .btnRow button{flex:1;min-height:46px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(255,207,135,.55);background:rgba(255,196,96,.12);color:#ffe2ae;
+    font:600 16px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+  .btnRow button:active{background:rgba(255,196,96,.28)}
+  .joinRow{display:flex;gap:8px;margin-top:16px}
+  #codeInput{flex:1;min-width:0;min-height:54px;padding:8px 12px;border-radius:14px;text-align:center;
+    border:1px solid rgba(243,233,210,.35);background:rgba(0,0,0,.35);color:#ffe9bd;
+    font:700 24px "Barlow Condensed",sans-serif;letter-spacing:.34em;text-transform:uppercase}
+  #codeInput::placeholder{color:rgba(243,233,210,.35)}
+  #joinBtn{flex:0 0 108px;min-height:54px;border:none;border-radius:14px;cursor:pointer;
+    background:linear-gradient(180deg,#ffc964,#e09a2e);color:#2a1a04;
+    font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+  #netStatus{min-height:24px;margin:12px 0 0;font-size:16px;letter-spacing:.05em;color:#ffcf87}
+  #connStatus{margin:10px 0 0;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:rgba(243,233,210,.75)}
+  .btnRow{flex-wrap:wrap}
+  .btnRow button{flex:1 1 44%}
+  /* ---------- spectator / projector ---------- */
+  #specBar{display:none;align-items:center;gap:10px;padding:8px 2px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #specBar button{min-height:48px;padding:8px 18px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(255,207,135,.6);background:rgba(255,196,96,.14);color:#ffe2ae;
+    font:600 17px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+  #specStatus{flex:1;font-size:18px;letter-spacing:.08em;text-transform:uppercase;color:#ffcf87}
+  #specRotate{display:none;font-size:15px;color:rgba(243,233,210,.6)}
+  @media (orientation:portrait){ body.spectator #specRotate{display:block} }
+  body.spectator #app{max-width:none;padding-left:14px;padding-right:14px}
+  body.spectator #controls,body.spectator #menuBtn{display:none}
+  body.spectator #specBar{display:flex}
+  body.spectator .player .name{font-size:24px}
+  body.spectator .player .name .grp{font-size:15px}
+  body.spectator .tray .dot{width:23px;height:23px;font-size:12px}
+  body.spectator #msg{font-size:27px;font-weight:600;min-height:40px}
+  body.spectator #resultBody .primary,body.spectator #resultBody .ghost{display:none}
+  body.spectator .card h2{font-size:44px}
+  /* ---------- lobby / queue ---------- */
+  #queueBar{display:none;text-align:center;font-size:15.5px;letter-spacing:.06em;
+    color:rgba(243,233,210,.82);padding:1px 4px 3px}
+  #queueBar b{color:#ffcf87;font-weight:600}
+  body.spectator #queueBar{font-size:22px}
+  #nameInput{width:100%;min-height:48px;margin-top:10px;padding:8px 12px;border-radius:12px;text-align:center;
+    border:1px solid rgba(243,233,210,.35);background:rgba(0,0,0,.35);color:#ffe9bd;
+    font:600 19px "Barlow Condensed",sans-serif;letter-spacing:.06em}
+  #nameInput::placeholder{color:rgba(243,233,210,.35)}
+  #rosterList{margin:12px 0 0;text-align:left}
+  #rosterList .rrow{display:flex;align-items:center;gap:8px;padding:7px 10px;margin-top:6px;border-radius:10px;
+    background:rgba(255,244,214,.05);border:1px solid rgba(243,233,210,.14);font-size:17px}
+  #rosterList .rrow .badge{margin-left:auto;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#ffcf87}
+  #rosterList .rempty{font-size:15px;color:rgba(243,233,210,.55);text-align:center;padding:6px 0}
+  #lobbySettings{margin:10px 0 0;font-size:14.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(243,233,210,.65)}
+  #hostControls{display:none;margin-top:12px}
+  #hostControls .btnRow button.on{background:rgba(255,196,96,.32);border-color:#ffcf87;color:#ffe9bd}
+  #hostControls .btnRow button:disabled{opacity:.4}
+  #startMatchBtn{margin-top:10px}
+  #startMatchBtn:disabled{opacity:.45}
+  @media (max-height:640px){ .card h1{font-size:34px} #msg{min-height:24px;font-size:15px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="player" id="p0"><div class="name"></div><div class="tray"></div></div>
+    <button class="iconBtn" id="menuBtn" aria-label="Game menu">☰</button>
+    <div class="player" id="p1"><div class="name"></div><div class="tray"></div></div>
+  </header>
+  <div id="msg" role="status">Rack ’em up.</div>
+  <div id="queueBar"></div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <button id="setBall">Set ball ✓</button>
+  </div>
+  <div id="controls">
+    <div id="spinPad">
+      <p>Strike point</p>
+      <div id="spinBall"><div id="spinMark"></div></div>
+      <button id="spinReset">Center</button>
+    </div>
+    <div id="toolRow">
+      <button class="tool" id="fineL" aria-label="Fine aim left"><span class="big">‹</span></button>
+      <button class="tool" id="fineR" aria-label="Fine aim right"><span class="big">›</span></button>
+      <div id="aimHint">Drag table to aim</div>
+      <button class="tool on" id="guideBtn" aria-label="Toggle aiming guide">Guide</button>
+      <button class="tool" id="spinBtn" aria-label="Cue ball spin"><span id="spinDot"></span></button>
+      <button class="tool" id="soundBtn" aria-label="Toggle sound">🔊</button>
+    </div>
+    <div id="powerWrap">
+      <div id="powerLabel">Power</div>
+      <div id="power" role="slider" aria-label="Shot power — drag and release to shoot">
+        <div id="powerFill"></div>
+        <div id="powerText">Drag &amp; release to shoot</div>
+      </div>
+    </div>
+  </div>
+  <div id="specBar">
+    <span id="specStatus">Spectator</span>
+    <span id="specRotate">Rotate device for the full table</span>
+    <button id="fsBtn">Fullscreen</button>
+    <button id="specLeaveBtn">Leave</button>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="card" id="menuCard">
+    <h1>Velvet <em>Rail</em></h1>
+    <p class="sub">Pool after dark</p>
+    <div id="menuBody">
+      <div class="groupLabel">Game</div>
+      <div class="seg" id="modeSeg">
+        <button data-mode="8" class="on">8-Ball<small>Solids &amp; stripes</small></button>
+        <button data-mode="9">9-Ball<small>Lowest first</small></button>
+        <button data-mode="practice">Practice<small>Solo rack</small></button>
+      </div>
+      <div class="groupLabel">Opponent</div>
+      <div class="seg" id="oppSeg">
+        <button data-opp="ai" class="on">Vs. House<small>Computer</small></button>
+        <button data-opp="2p">2 Players<small>Pass &amp; play</small></button>
+        <button data-opp="online">Online<small>Other device</small></button>
+      </div>
+      <div id="onlinePanel">
+        <div class="groupLabel">Online table</div>
+        <p class="onlineNote">The host picks 8-ball or 9-ball above, then shares the code.
+          Up to 4 players join the lobby — no account needed. Two play, the rest queue:
+          winner stays, loser rotates to the back.</p>
+        <input id="nameInput" maxlength="18" placeholder="Your display name" autocomplete="off"
+               spellcheck="false" aria-label="Your display name">
+        <button class="primary" id="hostBtn">Host a table</button>
+        <div id="hostInfo" style="display:none">
+          <div class="codeLabel">Join code</div>
+          <div id="joinCode">-----</div>
+          <input id="inviteLink" readonly aria-label="Invite link">
+          <div class="btnRow">
+            <button id="copyLinkBtn">Copy player link</button>
+            <button id="copyWatchBtn">Copy projector link</button>
+            <button id="shareBtn" style="display:none">Share player link</button>
+            <button id="cancelHostBtn">Cancel table</button>
+          </div>
+          <p id="connStatus">Players: 1/4 · Spectators: 0</p>
+        </div>
+        <div id="rosterList"></div>
+        <p id="lobbySettings"></p>
+        <div id="hostControls">
+          <div class="btnRow">
+            <button id="rotationBtn">Rotation: On</button>
+            <button id="teamsBtn">Teams 2v2: Off</button>
+          </div>
+          <button class="primary" id="startMatchBtn">Start game</button>
+        </div>
+        <p id="netStatus" role="status"></p>
+        <div class="joinRow">
+          <input id="codeInput" maxlength="6" placeholder="CODE" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false" aria-label="Join code">
+          <button id="joinBtn">Join</button>
+        </div>
+        <button class="ghost" id="watchBtn">Watch as spectator / projector</button>
+        <p class="onlineNote">Peer-to-peer via PeerJS cloud signaling — the two devices talk
+          directly, no game server. Works best on normal home or mobile networks;
+          some strict NATs and firewalls may block the connection.</p>
+      </div>
+      <div id="diffRow" class="show">
+        <div class="groupLabel">House skill</div>
+        <div class="seg" id="diffSeg">
+          <button data-diff="easy">Easy</button>
+          <button data-diff="medium" class="on">Medium</button>
+          <button data-diff="hard">Hard</button>
+        </div>
+      </div>
+      <button class="primary" id="startBtn">Break ’em</button>
+      <button class="ghost" id="resumeBtn" style="display:none">Back to game</button>
+      <p class="howto"><b>Drag the table</b> to aim, tap <b>‹ ›</b> for fine aim, then
+        <b>drag the power bar and release</b> to shoot. Tap the cue ball to set follow, draw, or side spin.
+        Scratch or foul and your opponent gets ball in hand — drag it anywhere, then tap <b>Set ball</b>.
+        For <b>Online</b>, one of you hosts and shares the join code or link; the other joins from any device.</p>
+      <p class="foot">One self-contained file — drop it on GitHub Pages as index.html.</p>
+    </div>
+    <div id="resultBody" style="display:none">
+      <h2 id="resultTitle"></h2>
+      <p class="result" id="resultText"></p>
+      <button class="primary" id="rematchBtn">Rematch</button>
+      <button class="ghost" id="changeBtn">Change game</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script>
+"use strict";
+/* ================= Velvet Rail — original mobile pool, vanilla JS + Canvas ================= */
+var W = 400, H = 800;            // playing surface (logical units), portrait 1:2
+var RAIL = 30;                   // rail width around the cloth
+var TW = W + RAIL * 2, TH = H + RAIL * 2;
+var BR = 11.5;                   // ball radius (slightly oversized for phone readability)
+var POCKETS = [
+  {x:0,y:0,r:21},{x:W,y:0,r:21},{x:0,y:H/2,r:18},{x:W,y:H/2,r:18},{x:0,y:H,r:21},{x:W,y:H,r:21}
+];
+var COLORS = {1:"#f7c948",2:"#2456c8",3:"#d63a2a",4:"#6b2fa0",5:"#ef7d1a",6:"#1e7d46",7:"#8a3324",8:"#17181c",
+              9:"#f7c948",10:"#2456c8",11:"#d63a2a",12:"#6b2fa0",13:"#ef7d1a",14:"#1e7d46",15:"#8a3324"};
+
+var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+var stage = document.getElementById("stage");
+var msgEl = document.getElementById("msg");
+var scale = 1, dpr = 1;
+
+function resize(){
+  var r = stage.getBoundingClientRect();
+  var landscapeSpec = document.body.classList.contains("spectator") && r.width > r.height;
+  var s = landscapeSpec ? Math.min(r.width / TH, r.height / TW)
+                        : Math.min(r.width / TW, r.height / TH);
+  scale = s; dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.style.transform = landscapeSpec ? "rotate(90deg)" : "";
+  cv.style.width = Math.floor(TW * s) + "px";
+  cv.style.height = Math.floor(TH * s) + "px";
+  cv.width = Math.round(TW * s * dpr);
+  cv.height = Math.round(TH * s * dpr);
+}
+window.addEventListener("resize", resize);
+
+/* ---------------- state ---------------- */
+var G = null;               // game state
+var aim = -Math.PI / 2;     // aim angle, up-table
+var power = 0, charging = false;
+var spin = {x:0, y:0};      // -1..1 strike point (y>0 = follow)
+var guideOn = true, soundOn = true;
+var aiToken = 0;
+/* online (WebRTC peer-to-peer via PeerJS cloud signaling; host is authoritative) */
+var net = {role:null, myIndex:0, myId:null, code:null, peer:null, conn:null, connected:false,
+           everConnected:false, joinedOnce:false, awaitingState:false, joinTimer:null,
+           spectators:[], playerConns:{}, watchRetries:0, retryTimer:null};
+var overlayReason = "menu";   // "menu" | "waiting" | "result" | null
+function isOnline(){ return G && G.opp === "online"; }
+
+function newGame(mode, opp, diff){
+  aiToken++;
+  G = {
+    mode: mode, opp: opp, diff: diff,
+    players: [
+      {name: opp === "online" ? "Host" : "You", group:null, pocketed:[]},
+      {name: opp === "ai" ? "The House" : opp === "online" ? "Guest" : "Player 2", group:null, pocketed:[]}
+    ],
+    current: 0, balls: [], moving: false, over: false,
+    ballInHand: false, isBreak: true, shot: null, practiceCount: 0,
+    started: true
+  };
+  if (mode === "practice") G.players[1].name = "—";
+  rack(mode);
+  aim = -Math.PI / 2; power = 0; spin = {x:0,y:0}; updateSpinUI();
+  net.awaitingState = false;
+  setMsg(mode === "practice" ? "Practice rack — clear the table." :
+         opp === "online" ? "Online table — host breaks." :
+         (opp === "ai" ? "You break. Drag to aim." : "Player 1 breaks. Drag to aim."));
+  refreshHUD();
+}
+function mkBall(n, x, y){ return {n:n, x:x, y:y, vx:0, vy:0, active:true}; }
+function rack(mode){
+  G.balls = [mkBall(0, W/2, H*0.72)];
+  var apexY = H * 0.25, dy = (BR*2 + 0.6) * 0.87, dx = BR*2 + 0.6, i, j, row;
+  if (mode === "9"){
+    var rows9 = [[1],[2,3],[4,9,5],[6,7],[8]];
+    for (i = 0; i < rows9.length; i++){
+      row = rows9[i];
+      for (j = 0; j < row.length; j++)
+        G.balls.push(mkBall(row[j], W/2 + (j - (row.length-1)/2) * dx, apexY - i * dy));
+    }
+  } else {
+    var rows8 = [[1],[9,2],[10,8,3],[4,14,7,11],[12,6,15,13,5]];
+    for (i = 0; i < rows8.length; i++){
+      row = rows8[i];
+      for (j = 0; j < row.length; j++)
+        G.balls.push(mkBall(row[j], W/2 + (j - (row.length-1)/2) * dx, apexY - i * dy));
+    }
+  }
+}
+function cue(){ return G.balls[0]; }
+function ball(n){ for (var i=0;i<G.balls.length;i++) if (G.balls[i].n===n) return G.balls[i]; return null; }
+function activeObjects(){ return G.balls.filter(function(b){ return b.n>0 && b.active; }); }
+function groupOf(n){ return n===8 ? "8" : (n<8 ? "solid" : "stripe"); }
+function isAITurn(){ return G && G.opp==="ai" && G.current===1 && !G.over && G.mode!=="practice"; }
+function canShoot(){
+  if (!G || !G.started || G.moving || G.over || isAITurn() || !cue().active) return false;
+  if (isOnline() && (!lobby.started || currentShooterId() !== net.myId ||
+                     !net.connected || net.awaitingState)) return false;
+  return true;
+}
+
+function setMsg(t){ msgEl.textContent = t; }
+function refreshHUD(){
+  for (var i=0;i<2;i++){
+    var el = document.getElementById("p"+i), p = G.players[i];
+    el.className = "player" + (G.current===i && !G.over ? " active" : "");
+    var grp = "";
+    if (G.mode==="8" && p.group) grp = p.group==="solid" ? "Solids" : "Stripes";
+    if (G.mode==="9") grp = "9-Ball";
+    if (G.mode==="practice" && i===0) grp = G.practiceCount + " down";
+    var label = p.name + (isOnline() && lobby.sides[i].indexOf(net.myId) >= 0 ? " · you" : "");
+    el.querySelector(".name").innerHTML = escapeHtml(label) + (grp ? '<span class="grp">'+grp+'</span>' : "");
+    var tray = el.querySelector(".tray");
+    if (!p.pocketed.length){ tray.innerHTML = '<span class="empty">—</span>'; }
+    else tray.innerHTML = p.pocketed.map(function(n){
+      var c = COLORS[n], bg = n>8 ? "linear-gradient(180deg,#fff 22%,"+c+" 22%,"+c+" 78%,#fff 78%)" : c;
+      return '<span class="dot" style="background:'+bg+'">'+n+'</span>';
+    }).join("");
+  }
+  document.getElementById("setBall").style.display =
+    (G.ballInHand && canShoot()) ? "block" : "none";
+  var hint = document.getElementById("aimHint");
+  if (isOnline() && net.role === "spectator") hint.textContent = "Spectating";
+  else if (isOnline() && !lobby.started) hint.textContent = "In the lobby";
+  else if (isOnline() && !net.connected) hint.textContent = "Waiting for opponent";
+  else if (isOnline() && currentShooterId() !== net.myId)
+    hint.textContent = lobby.queue.indexOf(net.myId) >= 0 ? "You're in the queue" :
+                       playerName(currentShooterId()) + " is shooting";
+  else hint.textContent = G.ballInHand ? "Drag cue ball to place" : "Drag table to aim";
+  updatePowerUI();
+  updateQueueBar();
+}
+function escapeHtml(s){ return s.replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+/* ---------------- sound (WebAudio, generated) ---------------- */
+var AC = null, noiseBuf = null;
+function audio(){
+  if (!soundOn) return null;
+  if (!AC){
+    try{
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.1, AC.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * (1 - i/d.length);
+    }catch(e){ return null; }
+  }
+  if (AC.state === "suspended") AC.resume();
+  return AC;
+}
+function click(vol, freq, dur){
+  var ac = audio(); if (!ac || vol <= 0.01) return;
+  var src = ac.createBufferSource(); src.buffer = noiseBuf;
+  var f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.1;
+  var g = ac.createGain();
+  g.gain.setValueAtTime(Math.min(vol, 0.9), ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+  src.connect(f); f.connect(g); g.connect(ac.destination);
+  src.start(); src.stop(ac.currentTime + dur + 0.02);
+}
+var lastClick = 0;
+function ballClick(impact){
+  var now = performance.now(); if (now - lastClick < 30) return; lastClick = now;
+  click(Math.min(0.85, impact / 900), 2400 + Math.random()*600, 0.055);
+}
+
+/* ---------------- physics ---------------- */
+function shoot(p){
+  if (!G || G.moving || G.over || !cue().active) return;
+  var speed = 180 + p * 1250;
+  var c = cue();
+  c.vx = Math.cos(aim) * speed; c.vy = Math.sin(aim) * speed;
+  G.moving = true; G.ballInHand = false;
+  G.shot = {
+    shooter: G.current, first: null, pocketed: [], cuePocketed: false,
+    railAfter: false, isBreak: G.isBreak, spinApplied: false,
+    shotDir: {x: Math.cos(aim), y: Math.sin(aim)},
+    openBefore: G.mode==="8" && !G.players[0].group,
+    clearedBefore: isCleared(G.current)
+  };
+  click(0.25 + p*0.5, 1500, 0.05);
+  power = 0; updatePowerUI(); refreshHUD();
+  if (isOnline() && net.role === "host"){
+    netBroadcast({t:"shot", aim:aim, power:p, spin:{x:spin.x, y:spin.y},
+             balls:serializeBalls(), current:G.current});
+  }
+}
+/* local player fires: online guests send intent to the authoritative host */
+function requestShoot(p){
+  if (isOnline() && net.role === "guest"){
+    if (!canShoot()) return;
+    net.awaitingState = true;
+    netSend({t:"shoot", aim:aim, power:p, spin:{x:spin.x, y:spin.y},
+             cue:{x:cue().x, y:cue().y}});
+    power = 0; updatePowerUI(); refreshHUD();
+    return;
+  }
+  shoot(p);
+}
+function isCleared(pi){
+  if (G.mode !== "8") return false;
+  var g = G.players[pi].group; if (!g) return false;
+  return !activeObjects().some(function(b){ return groupOf(b.n) === g; });
+}
+function lowestBall(){
+  var act = activeObjects(); if (!act.length) return null;
+  return act.reduce(function(a,b){ return b.n < a.n ? b : a; });
+}
+function stepPhysics(dt){
+  var sub = 4, h = dt / sub, s, i, j, b;
+  for (s = 0; s < sub; s++){
+    for (i = 0; i < G.balls.length; i++){
+      b = G.balls[i]; if (!b.active) continue;
+      b.x += b.vx * h; b.y += b.vy * h;
+      var sp = Math.hypot(b.vx, b.vy);
+      if (sp > 0){
+        var dec = 92 * h + sp * 0.30 * h;       // rolling resistance
+        var ns = Math.max(0, sp - dec);
+        if (ns < 5) ns = 0;
+        b.vx *= ns / sp; b.vy *= ns / sp;
+      }
+      // pockets
+      for (j = 0; j < POCKETS.length; j++){
+        var pk = POCKETS[j];
+        if (Math.hypot(b.x - pk.x, b.y - pk.y) < pk.r - 2){ pocketBall(b); break; }
+      }
+      if (!b.active) continue;
+      // cushions
+      var rest = 0.74;
+      if (b.x < BR){ b.x = BR; if (b.vx < 0){ cushionHit(b); b.vx = -b.vx * rest; } }
+      if (b.x > W - BR){ b.x = W - BR; if (b.vx > 0){ cushionHit(b); b.vx = -b.vx * rest; } }
+      if (b.y < BR){ b.y = BR; if (b.vy < 0){ cushionHit(b); b.vy = -b.vy * rest; } }
+      if (b.y > H - BR){ b.y = H - BR; if (b.vy > 0){ cushionHit(b); b.vy = -b.vy * rest; } }
+    }
+    // ball-ball
+    for (i = 0; i < G.balls.length; i++) for (j = i + 1; j < G.balls.length; j++){
+      var a = G.balls[i], c = G.balls[j];
+      if (!a.active || !c.active) continue;
+      var dx = c.x - a.x, dy = c.y - a.y, d2 = dx*dx + dy*dy, min = BR * 2;
+      if (d2 > 0 && d2 < min * min){
+        var d = Math.sqrt(d2), nx = dx / d, ny = dy / d, overlap = (min - d) / 2;
+        a.x -= nx * overlap; a.y -= ny * overlap;
+        c.x += nx * overlap; c.y += ny * overlap;
+        var rvx = c.vx - a.vx, rvy = c.vy - a.vy;
+        var vn = rvx * nx + rvy * ny;
+        if (vn < 0){
+          var imp = -(1 + 0.96) * vn / 2;
+          a.vx -= imp * nx; a.vy -= imp * ny;
+          c.vx += imp * nx; c.vy += imp * ny;
+          ballClick(-vn);
+          if (G.shot && G.shot.first === null && (a.n === 0 || c.n === 0)){
+            G.shot.first = a.n === 0 ? c.n : a.n;
+            applySpin();
+          }
+        }
+      }
+    }
+  }
+  if (G.moving && G.balls.every(function(b){ return !b.active || (b.vx === 0 && b.vy === 0); })){
+    G.moving = false;
+    resolveShot();
+  }
+}
+function cushionHit(b){
+  click(Math.min(0.4, Math.hypot(b.vx, b.vy) / 1600), 320, 0.07);
+  if (G.shot && G.shot.first !== null) G.shot.railAfter = true;
+  if (b.n === 0 && G.shot && spin.x !== 0){          // side spin kicks off the rail
+    b.vy += spin.x * 26; b.vx += spin.x * 10;
+  }
+}
+function applySpin(){
+  if (!G.shot || G.shot.spinApplied) return;
+  G.shot.spinApplied = true;
+  if (spin.y !== 0 || spin.x !== 0){
+    var c = cue(), d = G.shot.shotDir;
+    c.vx += d.x * spin.y * 210 - d.y * spin.x * 60;   // follow / draw + a touch of side
+    c.vy += d.y * spin.y * 210 + d.x * spin.x * 60;
+  }
+}
+function pocketBall(b){
+  b.active = false; b.vx = 0; b.vy = 0;
+  click(0.55, 700, 0.12);
+  setTimeout(function(){ click(0.3, 420, 0.1); }, 90);
+  if (!G.shot) return;
+  if (b.n === 0) G.shot.cuePocketed = true;
+  else G.shot.pocketed.push(b.n);
+}
+function respot(n){
+  var b = ball(n); if (!b) return;
+  var spots = [[W/2, H*0.25],[W/2, H*0.35],[W/2, H*0.15],[W/2-40, H*0.25],[W/2+40, H*0.25],[W/2, H*0.5]];
+  for (var i = 0; i < spots.length; i++){
+    var x = spots[i][0], y = spots[i][1], ok = true;
+    for (var j = 0; j < G.balls.length; j++){
+      var o = G.balls[j];
+      if (o !== b && o.active && Math.hypot(o.x - x, o.y - y) < BR * 2 + 2) ok = false;
+    }
+    if (ok){ b.x = x; b.y = y; b.vx = 0; b.vy = 0; b.active = true; return; }
+  }
+  b.x = W/2; b.y = H*0.25; b.active = true;
+}
+function giveBallInHand(){
+  var c = cue();
+  c.active = true; c.vx = 0; c.vy = 0;
+  if (!validCueSpot(c.x, c.y)){ c.x = W/2; c.y = H*0.72; }
+  G.ballInHand = true;
+}
+function validCueSpot(x, y){
+  if (x < BR+2 || x > W-BR-2 || y < BR+2 || y > H-BR-2) return false;
+  for (var i = 0; i < POCKETS.length; i++)
+    if (Math.hypot(x - POCKETS[i].x, y - POCKETS[i].y) < POCKETS[i].r + 4) return false;
+  for (var j = 0; j < G.balls.length; j++){
+    var o = G.balls[j];
+    if (o.n !== 0 && o.active && Math.hypot(o.x - x, o.y - y) < BR*2 + 1) return false;
+  }
+  return true;
+}
+
+/* ---------------- rules ---------------- */
+function resolveShot(){
+  if (isOnline() && net.role !== "host"){
+    // guest/spectator simulated the shot for smooth motion; host state is authoritative
+    G.moving = false; G.shot = null;
+    spin = {x:0,y:0}; updateSpinUI();
+    return;
+  }
+  var shooterSide = G.shot ? G.shot.shooter : G.current;
+  resolveShotInner();
+  if (isOnline() && net.role === "host"){
+    if (lobby.teams && !G.over){
+      lobby.sideShot[shooterSide]++;   // teammates alternate shots
+      if (lobby.sides[G.current].length > 1)
+        setMsg(msgEl.textContent + " " + playerName(currentShooterId()) + " to shoot.");
+    }
+    broadcastState();
+  }
+}
+function resolveShotInner(){
+  var shot = G.shot; G.shot = null;
+  spin = {x:0,y:0}; updateSpinUI();
+  if (!shot){ refreshHUD(); return; }
+  var me = G.players[shot.shooter], opp = G.players[1 - shot.shooter];
+  var wasBreak = shot.isBreak;
+  G.isBreak = false;
+
+  if (G.mode === "practice"){
+    shot.pocketed.forEach(function(n){ me.pocketed.push(n); });
+    G.practiceCount = me.pocketed.length;
+    if (!activeObjects().length){ endGame("Table cleared", "Every ball down in practice. Rack ’em again?"); return; }
+    if (shot.cuePocketed){ giveBallInHand(); setMsg("Scratch — drag the cue ball to place it."); }
+    else setMsg(shot.pocketed.length ? "Nice — " + G.practiceCount + " down, keep going." : "No ball down. Line up the next one.");
+    refreshHUD(); return;
+  }
+
+  /* --- fouls --- */
+  var foul = null;
+  if (shot.cuePocketed) foul = "Scratch";
+  else if (shot.first === null) foul = "No contact — foul";
+  else if (G.mode === "9"){
+    var low = lowestBefore(shot);
+    if (low !== null && shot.first !== low) foul = "Hit the " + low + " first — foul";
+  } else if (G.mode === "8" && shot.openBefore && !wasBreak && shot.first === 8){
+    foul = "8-ball first on an open table — foul";
+  } else if (G.mode === "8" && !shot.openBefore){
+    var legal = me.group;
+    var firstGroup = groupOf(shot.first);
+    if (shot.clearedBefore){ if (shot.first !== 8) foul = "On the 8 — foul"; }
+    else if (firstGroup !== legal) foul = "Wrong group first — foul";
+  }
+  if (!foul && !wasBreak && shot.first !== null && !shot.pocketed.length && !shot.railAfter)
+    foul = "No rail after contact — foul";
+
+  /* --- 8-ball endings --- */
+  if (G.mode === "8" && shot.pocketed.indexOf(8) >= 0){
+    if (wasBreak){
+      respot(8);
+      shot.pocketed = shot.pocketed.filter(function(n){ return n !== 8; });
+      setMsg("8 on the break — spotted back up.");
+    } else if (shot.clearedBefore && !shot.cuePocketed && !foul){
+      creditPocketed(shot, me, opp);
+      endGame(me.name + (me.name === "You" ? " win" : " wins") + "!",
+              "The 8 drops clean. " + (G.opp === "ai" && shot.shooter === 1 ? "The house takes this one." : "Beautifully played."),
+              shot.shooter);
+      return;
+    } else {
+      endGame(opp.name + (opp.name === "You" ? " win" : " wins") + "!",
+              shot.cuePocketed ? "Scratch on the 8 — that's the game." : "The 8 fell early — that's the game.",
+              1 - shot.shooter);
+      return;
+    }
+  }
+  /* --- 9-ball ending --- */
+  if (G.mode === "9" && shot.pocketed.indexOf(9) >= 0){
+    if (!foul){
+      creditPocketed(shot, me, opp);
+      endGame(me.name + (me.name === "You" ? " win" : " wins") + "!",
+              "The 9 is down. " + (G.opp === "ai" && shot.shooter === 1 ? "The house takes this one." : "Beautifully played."),
+              shot.shooter);
+      return;
+    }
+    respot(9);
+    shot.pocketed = shot.pocketed.filter(function(n){ return n !== 9; });
+  }
+
+  /* --- assignment (8-ball) --- */
+  var assigned = null;
+  if (G.mode === "8" && shot.openBefore && !wasBreak && !foul){
+    var first = shot.pocketed.filter(function(n){ return n !== 8; })[0];
+    if (first !== undefined){
+      me.group = groupOf(first);
+      opp.group = me.group === "solid" ? "stripe" : "solid";
+      assigned = me.group;
+      // redistribute anything already down (e.g. on the break) to its group owner
+      me.pocketed = []; opp.pocketed = [];
+      G.balls.forEach(function(b){
+        if (b.n > 0 && b.n !== 8 && !b.active)
+          (groupOf(b.n) === me.group ? me : opp).pocketed.push(b.n);
+      });
+    }
+  }
+  creditPocketed(shot, me, opp);
+
+  /* --- continue or pass --- */
+  var keep = false;
+  if (!foul && shot.pocketed.length){
+    if (G.mode === "9") keep = true;
+    else if (wasBreak || shot.openBefore) keep = true;
+    else keep = shot.pocketed.some(function(n){ return groupOf(n) === me.group; });
+  }
+  if (!keep) G.current = 1 - shot.shooter;
+  var turnName = G.players[G.current].name;
+
+  if (foul){
+    giveBallInHand();
+    setMsg(foul + ". " + turnName + (turnName === "You" ? " have" : " has") + " ball in hand — drag to place.");
+  } else if (assigned){
+    setMsg(me.name + (me.name === "You" ? " are" : " is") + " " + (assigned === "solid" ? "solids" : "stripes") + ". Shoot again.");
+  } else if (keep){
+    setMsg(shot.pocketed.length > 1 ? "Two down! " + turnName + " shoot again." : "Down it goes — shoot again, " + turnName + ".");
+  } else if (wasBreak){
+    setMsg("Break's done. " + turnName + " to shoot" + (G.mode === "8" ? " — table's open." : "."));
+  } else {
+    setMsg(turnName + " to shoot.");
+  }
+  // aim assist: point roughly at the next legal ball for the incoming human
+  if (!isAITurn()) aimAtLegal();
+  refreshHUD();
+  maybeAI();
+}
+function lowestBefore(shot){
+  // lowest ball that was on the table before this shot = min(active ∪ pocketed)
+  var nums = activeObjects().map(function(b){ return b.n; }).concat(shot.pocketed);
+  return nums.length ? Math.min.apply(null, nums) : null;
+}
+function creditPocketed(shot, me, opp){
+  shot.pocketed.forEach(function(n){
+    if (G.mode === "8" && me.group && groupOf(n) !== "8")
+      (groupOf(n) === me.group ? me : opp).pocketed.push(n);
+    else me.pocketed.push(n);
+  });
+  // keep trays sorted & de-duped
+  [me, opp].forEach(function(p){
+    p.pocketed = Array.from(new Set(p.pocketed)).sort(function(a,b){ return a-b; });
+  });
+}
+function legalTargets(pi){
+  var act = activeObjects();
+  if (G.mode === "9"){ var l = lowestBall(); return l ? [l] : []; }
+  if (G.mode === "practice") return act;
+  var g = G.players[pi].group;
+  if (!g) return act.filter(function(b){ return b.n !== 8; });
+  var mine = act.filter(function(b){ return groupOf(b.n) === g; });
+  return mine.length ? mine : act.filter(function(b){ return b.n === 8; });
+}
+function aimAtLegal(){
+  var t = legalTargets(G.current)[0]; if (!t || !cue().active) return;
+  aim = Math.atan2(t.y - cue().y, t.x - cue().x);
+}
+function endGame(title, text, winnerSide){
+  G.over = true; aiToken++;
+  G.result = {title:title, text:text,
+              winnerSide:(typeof winnerSide === "number" ? winnerSide : null)};
+  refreshHUD();
+  document.getElementById("resultTitle").textContent = title;
+  document.getElementById("resultText").textContent = text;
+  document.getElementById("rematchBtn").textContent =
+    isOnline() && net.role === "host" ? (lobby.rotation && lobby.queue.length ? "Next game — winner stays" : "Rematch") :
+    isOnline() ? "Request rematch" : "Rematch";
+  document.getElementById("changeBtn").textContent =
+    isOnline() && net.role === "host" ? "Back to lobby" :
+    isOnline() ? "Leave table" : "Change game";
+  document.getElementById("menuBody").style.display = "none";
+  document.getElementById("resultBody").style.display = "block";
+  overlayReason = "result";
+  setTimeout(function(){ document.getElementById("overlay").classList.remove("hidden"); }, 650);
+}
+
+/* ---------------- AI ---------------- */
+function maybeAI(){
+  if (!isAITurn() || G.moving) return;
+  var token = ++aiToken;
+  setMsg("The House is lining up…");
+  setTimeout(function(){
+    if (token !== aiToken || !isAITurn() || G.moving) return;
+    aiShoot(token);
+  }, 900);
+}
+function aiShoot(token){
+  var c = cue();
+  var targets = legalTargets(1);
+  if (!targets.length) return;
+  if (G.ballInHand || !c.active){
+    // place behind the best target, on the pocket line
+    var best0 = bestShot(targets, null);
+    if (best0){
+      var px = best0.ball.x + (best0.ball.x - best0.pocket.x) / best0.pocketDist * 150;
+      var py = best0.ball.y + (best0.ball.y - best0.pocket.y) / best0.pocketDist * 150;
+      px = Math.max(BR+4, Math.min(W-BR-4, px));
+      py = Math.max(BR+4, Math.min(H-BR-4, py));
+      if (validCueSpot(px, py)){ c.x = px; c.y = py; }
+      else { c.x = W/2; c.y = H*0.72; }
+    }
+    c.active = true; G.ballInHand = false; refreshHUD();
+  }
+  var best = bestShot(targets, c);
+  var errDeg = G.diff === "easy" ? 2.4 : G.diff === "hard" ? 0.45 : 1.15;
+  var err = (Math.random()*2 - 1) * errDeg * Math.PI / 180;
+  var p;
+  if (best){
+    aim = Math.atan2(best.ghostY - c.y, best.ghostX - c.x) + err;
+    var dist = Math.hypot(best.ghostX - c.x, best.ghostY - c.y) + best.pocketDist;
+    p = Math.max(0.22, Math.min(0.92, dist / 1150));
+    if (G.isBreak) p = 0.95;
+  } else {
+    var t = targets[0];
+    aim = Math.atan2(t.y - c.y, t.x - c.x) + err;
+    p = 0.55;
+  }
+  // show the aim briefly, then fire
+  setTimeout(function(){
+    if (token !== aiToken || G.moving || G.over) return;
+    power = p; updatePowerUI();
+    setTimeout(function(){
+      if (token !== aiToken || G.moving || G.over) return;
+      shoot(p);
+    }, 420);
+  }, 550);
+}
+function bestShot(targets, c){
+  var best = null;
+  targets.forEach(function(b){
+    POCKETS.forEach(function(pk){
+      var pd = Math.hypot(pk.x - b.x, pk.y - b.y);
+      var gx = b.x - (pk.x - b.x) / pd * BR * 2;   // ghost-ball position
+      var gy = b.y - (pk.y - b.y) / pd * BR * 2;
+      var score = pd;
+      if (c){
+        var cd = Math.hypot(gx - c.x, gy - c.y);
+        var cut = Math.abs(angleDiff(Math.atan2(gy - c.y, gx - c.x), Math.atan2(pk.y - b.y, pk.x - b.x)));
+        if (cut > 1.25) return;                     // too thin to bother
+        score = cd * 0.7 + pd + cut * 260;
+        // blocked path?
+        if (pathBlocked(c.x, c.y, gx, gy, b.n) || pathBlocked(b.x, b.y, pk.x, pk.y, b.n)) score += 500;
+      }
+      if (!best || score < best.score)
+        best = {ball:b, pocket:pk, ghostX:gx, ghostY:gy, pocketDist:pd, score:score};
+    });
+  });
+  return best;
+}
+function angleDiff(a, b){ var d = a - b; while (d > Math.PI) d -= 2*Math.PI; while (d < -Math.PI) d += 2*Math.PI; return d; }
+function pathBlocked(x1, y1, x2, y2, ignoreN){
+  for (var i = 0; i < G.balls.length; i++){
+    var b = G.balls[i];
+    if (!b.active || b.n === 0 || b.n === ignoreN) continue;
+    if (distToSegment(b.x, b.y, x1, y1, x2, y2) < BR * 2 - 1) return true;
+  }
+  return false;
+}
+function distToSegment(px, py, x1, y1, x2, y2){
+  var dx = x2 - x1, dy = y2 - y1, l2 = dx*dx + dy*dy;
+  var t = l2 ? Math.max(0, Math.min(1, ((px-x1)*dx + (py-y1)*dy) / l2)) : 0;
+  return Math.hypot(px - (x1 + t*dx), py - (y1 + t*dy));
+}
+
+/* ---------------- rendering ---------------- */
+var speckles = [];
+for (var si = 0; si < 700; si++) speckles.push([Math.random()*W, Math.random()*H, Math.random()]);
+function draw(){
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  // wood rail
+  var wood = ctx.createLinearGradient(0, 0, TW, TH);
+  wood.addColorStop(0, "#6d4125"); wood.addColorStop(0.5, "#4c2a15"); wood.addColorStop(1, "#5f371d");
+  roundRect(0, 0, TW, TH, 30); ctx.fillStyle = wood; ctx.fill();
+  ctx.strokeStyle = "rgba(255,210,140,.35)"; ctx.lineWidth = 1.5; ctx.stroke();
+  roundRect(RAIL-9, RAIL-9, W+18, H+18, 16);
+  ctx.fillStyle = "#2c1a0c"; ctx.fill();
+  // cloth
+  ctx.save();
+  ctx.translate(RAIL, RAIL);
+  var felt = ctx.createRadialGradient(W/2, H*0.42, 60, W/2, H/2, H*0.72);
+  felt.addColorStop(0, "#12755a"); felt.addColorStop(0.55, "#0b5a44"); felt.addColorStop(1, "#063d2e");
+  roundRect(0, 0, W, H, 10); ctx.fillStyle = felt; ctx.fill();
+  ctx.clip();
+  ctx.fillStyle = "rgba(255,255,255,.05)";
+  speckles.forEach(function(s){ if (s[2] > 0.5) ctx.fillRect(s[0], s[1], 1.4, 1.4); });
+  ctx.fillStyle = "rgba(0,0,0,.10)";
+  speckles.forEach(function(s){ if (s[2] <= 0.5) ctx.fillRect(s[0], s[1], 1.4, 1.4); });
+  // lamp glow on cloth
+  var glow = ctx.createRadialGradient(W/2, H*0.3, 20, W/2, H*0.3, 340);
+  glow.addColorStop(0, "rgba(255,205,120,.16)"); glow.addColorStop(1, "rgba(255,205,120,0)");
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  // head string + spots
+  ctx.strokeStyle = "rgba(255,255,255,.13)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, H*0.72); ctx.lineTo(W, H*0.72); ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,.35)";
+  [[W/2,H*0.25],[W/2,H*0.72]].forEach(function(p){ ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, 7); ctx.fill(); });
+  ctx.restore();
+  // rail diamonds
+  ctx.save(); ctx.translate(RAIL, RAIL);
+  ctx.fillStyle = "#e8dcc0";
+  var i, t;
+  for (i = 1; i < 4; i++){ t = W * i / 4; diamond(t, -RAIL/2); diamond(t, H + RAIL/2); }
+  for (i = 1; i < 8; i++){ t = H * i / 8; if (i === 4) continue; diamond(-RAIL/2, t); diamond(W + RAIL/2, t); }
+  ctx.restore();
+  if (!G) return;
+  ctx.save(); ctx.translate(RAIL, RAIL);
+  // pockets
+  POCKETS.forEach(function(pk){
+    var g = ctx.createRadialGradient(pk.x, pk.y, 2, pk.x, pk.y, pk.r);
+    g.addColorStop(0, "#000"); g.addColorStop(0.8, "#050505"); g.addColorStop(1, "#241407");
+    ctx.beginPath(); ctx.arc(pk.x, pk.y, pk.r, 0, 7); ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = "rgba(212,175,105,.75)"; ctx.lineWidth = 2.5; ctx.stroke();
+  });
+  // aim guide + cue stick (under balls? stick above cloth, below nothing)
+  if (!G.moving && !G.over && cue().active && !G.ballInHand && !net.awaitingState) drawAim();
+  // balls (shadows first)
+  G.balls.forEach(function(b){
+    if (!b.active) return;
+    ctx.beginPath(); ctx.ellipse(b.x + 3, b.y + 5, BR * 0.95, BR * 0.8, 0, 0, 7);
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fill();
+  });
+  G.balls.forEach(function(b){ if (b.active) drawBall(b); });
+  if (G.ballInHand && cue().active && !isAITurn()){
+    ctx.beginPath(); ctx.arc(cue().x, cue().y, BR + 7 + Math.sin(performance.now()/280)*2, 0, 7);
+    ctx.strokeStyle = validCueSpot(cue().x, cue().y) ? "rgba(255,207,135,.9)" : "rgba(230,80,60,.95)";
+    ctx.lineWidth = 2.5; ctx.setLineDash([6,5]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+function diamond(x, y){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI/4);
+  ctx.fillRect(-3.4, -3.4, 6.8, 6.8); ctx.restore();
+}
+function roundRect(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function drawBall(b){
+  ctx.save();
+  ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, 7); ctx.clip();
+  if (b.n === 0){
+    ctx.fillStyle = "#f7f2e4"; ctx.fillRect(b.x-BR, b.y-BR, BR*2, BR*2);
+    if (spin.x || spin.y){ ctx.fillStyle = "#c0392b";
+      ctx.beginPath(); ctx.arc(b.x + spin.x*BR*0.6, b.y - spin.y*BR*0.6, 2.2, 0, 7); ctx.fill(); }
+  } else if (b.n > 8){
+    ctx.fillStyle = "#f7f2e4"; ctx.fillRect(b.x-BR, b.y-BR, BR*2, BR*2);
+    ctx.fillStyle = COLORS[b.n]; ctx.fillRect(b.x-BR, b.y-BR*0.55, BR*2, BR*1.1);
+  } else {
+    ctx.fillStyle = COLORS[b.n]; ctx.fillRect(b.x-BR, b.y-BR, BR*2, BR*2);
+  }
+  if (b.n > 0){
+    ctx.beginPath(); ctx.arc(b.x, b.y, BR*0.58, 0, 7); ctx.fillStyle = "#fbf7ea"; ctx.fill();
+    ctx.fillStyle = "#1c1c1c"; ctx.font = "700 " + (b.n > 9 ? 9.5 : 11) + "px system-ui,sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(String(b.n), b.x, b.y + 0.5);
+  }
+  var shine = ctx.createRadialGradient(b.x-BR*0.38, b.y-BR*0.42, 1, b.x, b.y, BR*1.25);
+  shine.addColorStop(0, "rgba(255,255,255,.75)"); shine.addColorStop(0.35, "rgba(255,255,255,.12)");
+  shine.addColorStop(1, "rgba(0,0,0,.28)");
+  ctx.fillStyle = shine; ctx.fillRect(b.x-BR, b.y-BR, BR*2, BR*2);
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, 7);
+  ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1; ctx.stroke();
+}
+function drawAim(){
+  var c = cue(), dx = Math.cos(aim), dy = Math.sin(aim);
+  if (guideOn){
+    // raycast: earliest ball (expanded) or cushion
+    var bestT = Infinity, hit = null;
+    G.balls.forEach(function(b){
+      if (!b.active || b.n === 0) return;
+      var ox = b.x - c.x, oy = b.y - c.y;
+      var tca = ox*dx + oy*dy; if (tca < 0) return;
+      var d2 = ox*ox + oy*oy - tca*tca, rr = BR*2;
+      if (d2 > rr*rr) return;
+      var t = tca - Math.sqrt(rr*rr - d2);
+      if (t > 0 && t < bestT){ bestT = t; hit = b; }
+    });
+    var wallT = Infinity;
+    if (dx > 0.001) wallT = Math.min(wallT, (W-BR-c.x)/dx);
+    if (dx < -0.001) wallT = Math.min(wallT, (BR-c.x)/dx);
+    if (dy > 0.001) wallT = Math.min(wallT, (H-BR-c.y)/dy);
+    if (dy < -0.001) wallT = Math.min(wallT, (BR-c.y)/dy);
+    var endT = Math.min(bestT, wallT);
+    ctx.strokeStyle = "rgba(255,240,200,.85)"; ctx.lineWidth = 2; ctx.setLineDash([7,6]);
+    ctx.beginPath(); ctx.moveTo(c.x + dx*(BR+2), c.y + dy*(BR+2));
+    ctx.lineTo(c.x + dx*endT, c.y + dy*endT); ctx.stroke(); ctx.setLineDash([]);
+    if (hit && bestT <= wallT){
+      var gx = c.x + dx*bestT, gy = c.y + dy*bestT;
+      ctx.beginPath(); ctx.arc(gx, gy, BR, 0, 7);
+      ctx.strokeStyle = "rgba(255,240,200,.7)"; ctx.lineWidth = 1.6; ctx.stroke();
+      var tx = hit.x - gx, ty = hit.y - gy, tl = Math.hypot(tx, ty) || 1;
+      tx /= tl; ty /= tl;
+      ctx.strokeStyle = "rgba(255,207,135,.95)"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(hit.x + tx*BR, hit.y + ty*BR);
+      ctx.lineTo(hit.x + tx*(BR+64), hit.y + ty*(BR+64)); ctx.stroke();
+      // cue-ball deflection (tangent)
+      var dot = dx*tx + dy*ty, px = dx - dot*tx, py = dy - dot*ty, pl = Math.hypot(px, py);
+      if (pl > 0.12){
+        ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(gx, gy);
+        ctx.lineTo(gx + px/pl*44, gy + py/pl*44); ctx.stroke();
+      }
+    }
+  }
+  // cue stick, pulled back with power
+  var pull = 14 + power * 90;
+  var sx = c.x - dx*(BR + pull), sy = c.y - dy*(BR + pull);
+  var ex = c.x - dx*(BR + pull + 240), ey = c.y - dy*(BR + pull + 240);
+  var grad = ctx.createLinearGradient(sx, sy, ex, ey);
+  grad.addColorStop(0, "#e8c890"); grad.addColorStop(0.55, "#b07c3f"); grad.addColorStop(1, "#3a2412");
+  ctx.strokeStyle = grad; ctx.lineCap = "round";
+  ctx.lineWidth = 5.5;
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.strokeStyle = "#7fb3d5"; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - dx*7, sy - dy*7); ctx.stroke();
+  ctx.lineCap = "butt";
+}
+
+/* ---------------- main loop ---------------- */
+var lastT = performance.now(), lastPosSent = 0, lastAimSentAt = 0, lastAimSent = "";
+function loop(now){
+  var dt = Math.min(0.033, (now - lastT) / 1000); lastT = now;
+  if (G && G.moving) stepPhysics(dt);
+  if (isOnline() && net.role === "host" && G.moving && now - lastPosSent > 90){
+    lastPosSent = now;
+    netBroadcast({t:"pos", balls:serializeBalls()});
+  }
+  // stream my aim / power / ball-in-hand placement to the other screens
+  if (isOnline() && net.connected && !G.moving && !G.over && currentShooterId() === net.myId &&
+      document.getElementById("overlay").classList.contains("hidden") && now - lastAimSentAt > 60){
+    lastAimSentAt = now;
+    var payload = {t:"aim", aim:Math.round(aim*10000)/10000, power:Math.round(power*1000)/1000,
+                   spin:{x:spin.x, y:spin.y}, bih:G.ballInHand,
+                   cue:{x:Math.round(cue().x*10)/10, y:Math.round(cue().y*10)/10}};
+    var key = JSON.stringify(payload);
+    if (key !== lastAimSent){
+      lastAimSent = key;
+      if (net.role === "host") netBroadcast(payload); else netSend(payload);
+    }
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ---------------- input ---------------- */
+function toTable(e){
+  var r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / scale - RAIL, y: (e.clientY - r.top) / scale - RAIL };
+}
+var aiming = false, placing = false;
+cv.addEventListener("pointerdown", function(e){
+  audio();
+  if (!canShoot()) return;
+  cv.setPointerCapture(e.pointerId);
+  var p = toTable(e);
+  if (G.ballInHand){ placing = true; moveCueTo(p); }
+  else { aiming = true; aimToward(p); }
+  e.preventDefault();
+});
+cv.addEventListener("pointermove", function(e){
+  if (!canShoot()) return;
+  var p = toTable(e);
+  if (placing) moveCueTo(p);
+  else if (aiming) aimToward(p);
+});
+function endPointer(){ aiming = false; placing = false; }
+cv.addEventListener("pointerup", endPointer);
+cv.addEventListener("pointercancel", endPointer);
+function aimToward(p){
+  var c = cue(), dx = p.x - c.x, dy = p.y - c.y;
+  if (Math.hypot(dx, dy) > 18) aim = Math.atan2(dy, dx);
+}
+function moveCueTo(p){
+  var c = cue();
+  c.x = Math.max(BR, Math.min(W - BR, p.x));
+  c.y = Math.max(BR, Math.min(H - BR, p.y));
+}
+document.getElementById("setBall").addEventListener("click", function(){
+  if (!G || !G.ballInHand || !canShoot()) return;
+  if (!validCueSpot(cue().x, cue().y)){ setMsg("That spot's taken — move it clear of other balls."); return; }
+  if (isOnline() && net.role === "guest")
+    netSend({t:"place", cue:{x:cue().x, y:cue().y}});
+  G.ballInHand = false; aimAtLegal();
+  setMsg("Ball set. Drag to aim, then charge your shot.");
+  refreshHUD();
+});
+function fineAim(dir){
+  if (!canShoot() || G.ballInHand) return;
+  aim += dir * 0.0028;   // ~0.16°
+}
+["fineL","fineR"].forEach(function(id, idx){
+  var el = document.getElementById(id), timer = null;
+  var dir = idx === 0 ? -1 : 1;
+  el.addEventListener("pointerdown", function(e){
+    e.preventDefault(); audio(); fineAim(dir);
+    timer = setInterval(function(){ fineAim(dir); }, 60);
+  });
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+    el.addEventListener(ev, function(){ clearInterval(timer); });
+  });
+});
+
+/* power bar: drag to charge, release to fire */
+var powerEl = document.getElementById("power");
+function updatePowerUI(){
+  document.getElementById("powerFill").style.width = (power * 100) + "%";
+  var t;
+  if (isOnline() && lobby.started && currentShooterId() !== net.myId)
+    t = power > 0.02 ? playerName(currentShooterId()) + " charging… " + Math.round(power * 100) + "%"
+                     : playerName(currentShooterId()) + "'s shot";
+  else if (isOnline() && !net.connected) t = "Waiting for opponent…";
+  else t = power > 0.02 ? Math.round(power * 100) + "% — release!" : "Drag & release to shoot";
+  document.getElementById("powerText").textContent = t;
+}
+function powerFromEvent(e){
+  var r = powerEl.getBoundingClientRect();
+  return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+}
+powerEl.addEventListener("pointerdown", function(e){
+  audio();
+  if (!canShoot()) return;
+  if (G.ballInHand && !validCueSpot(cue().x, cue().y)){
+    setMsg("Place the cue ball clear of other balls first."); return;
+  }
+  charging = true;
+  powerEl.setPointerCapture(e.pointerId);
+  power = powerFromEvent(e); updatePowerUI();
+  e.preventDefault();
+});
+powerEl.addEventListener("pointermove", function(e){
+  if (!charging) return;
+  power = powerFromEvent(e); updatePowerUI();
+});
+powerEl.addEventListener("pointerup", function(){
+  if (!charging) return;
+  charging = false;
+  var p = power; power = 0; updatePowerUI();
+  if (p >= 0.05 && canShoot()) requestShoot(p);
+});
+powerEl.addEventListener("pointercancel", function(){ charging = false; power = 0; updatePowerUI(); });
+
+/* spin pad */
+var spinPad = document.getElementById("spinPad"), spinBall = document.getElementById("spinBall");
+function updateSpinUI(){
+  var m = document.getElementById("spinMark"), d = document.getElementById("spinDot");
+  m.style.left = (50 + spin.x * 34) + "%"; m.style.top = (50 - spin.y * 34) + "%";
+  d.style.left = (50 + spin.x * 30) + "%"; d.style.top = (50 - spin.y * 30) + "%";
+}
+document.getElementById("spinBtn").addEventListener("click", function(){
+  spinPad.classList.toggle("open");
+});
+function spinFromEvent(e){
+  var r = spinBall.getBoundingClientRect();
+  var x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+  var y = -(((e.clientY - r.top) / r.height - 0.5) * 2);
+  var len = Math.hypot(x, y);
+  if (len > 0.85){ x *= 0.85/len; y *= 0.85/len; }
+  spin = {x:x, y:y}; updateSpinUI();
+}
+var spinDrag = false;
+spinBall.addEventListener("pointerdown", function(e){ spinDrag = true; spinBall.setPointerCapture(e.pointerId); spinFromEvent(e); e.preventDefault(); });
+spinBall.addEventListener("pointermove", function(e){ if (spinDrag) spinFromEvent(e); });
+spinBall.addEventListener("pointerup", function(){ spinDrag = false; });
+document.getElementById("spinReset").addEventListener("click", function(){ spin = {x:0,y:0}; updateSpinUI(); });
+
+/* toggles */
+var guideBtn = document.getElementById("guideBtn");
+guideBtn.addEventListener("click", function(){
+  guideOn = !guideOn; guideBtn.classList.toggle("on", guideOn);
+});
+var soundBtn = document.getElementById("soundBtn");
+soundBtn.addEventListener("click", function(){
+  soundOn = !soundOn; soundBtn.textContent = soundOn ? "🔊" : "🔇";
+  if (soundOn) audio();
+});
+
+/* keyboard (desktop) */
+var spaceHeld = false, spaceDir = 1;
+window.addEventListener("keydown", function(e){
+  if (!document.getElementById("overlay").classList.contains("hidden")) return;
+  if (e.key === "ArrowLeft" && canShoot()){ aim -= e.shiftKey ? 0.0009 : 0.004; e.preventDefault(); }
+  else if (e.key === "ArrowRight" && canShoot()){ aim += e.shiftKey ? 0.0009 : 0.004; e.preventDefault(); }
+  else if (e.key === " " && !spaceHeld && canShoot()){
+    spaceHeld = true; spaceDir = 1; power = 0; audio(); e.preventDefault();
+  }
+  else if (e.key === "g" || e.key === "G") guideBtn.click();
+  else if (e.key === "m" || e.key === "M") soundBtn.click();
+});
+window.addEventListener("keyup", function(e){
+  if (e.key === " " && spaceHeld){
+    spaceHeld = false;
+    var p = power; power = 0; updatePowerUI();
+    if (p >= 0.05 && canShoot()) requestShoot(p);
+    e.preventDefault();
+  }
+});
+setInterval(function(){
+  if (!spaceHeld) return;
+  power += spaceDir * 0.016;
+  if (power >= 1){ power = 1; spaceDir = -1; }
+  if (power <= 0){ power = 0; spaceDir = 1; }
+  updatePowerUI();
+}, 16);
+
+/* prevent scroll / pinch-zoom while playing */
+document.addEventListener("touchmove", function(e){ e.preventDefault(); }, {passive:false});
+document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
+
+/* ---------------- online: lobby, rotation, teams, spectators ----------------
+   WebRTC peer-to-peer via PeerJS cloud signaling. Host is authoritative:
+   guests send shot intent, host runs physics/rules and broadcasts state.
+   Up to 4 players in the lobby; two sides play, others queue (winner stays).
+   Spectators (#watch=CODE) are read-only and get the same broadcast. */
+var lobby = {players:[], queue:[], sides:[[],[]], sideNames:["",""], sideShot:[0,0],
+             rotation:true, teams:false, started:false, breaker:0};
+function netStatus(t){ document.getElementById("netStatus").textContent = t || ""; }
+function specStatus(t){ document.getElementById("specStatus").textContent = t || "Spectator"; }
+function myDisplayName(){
+  var v = document.getElementById("nameInput").value.trim().slice(0, 18);
+  return v || (net.role === "host" ? "Host" : "Guest");
+}
+function playerName(id){
+  for (var i = 0; i < lobby.players.length; i++)
+    if (lobby.players[i].id === id) return lobby.players[i].name;
+  return "Player";
+}
+function sideLabel(s){
+  if (lobby.sides[s] && lobby.sides[s].length)
+    return lobby.sides[s].map(playerName).join(" + ");
+  return lobby.sideNames[s] || (s === 0 ? "Host" : "Guest");
+}
+function currentShooterId(){
+  if (!lobby.started || !G) return null;
+  var side = lobby.sides[G.current];
+  if (!side || !side.length) return null;
+  return side[lobby.sideShot[G.current] % side.length];
+}
+function mySide(){
+  for (var s = 0; s < 2; s++) if (lobby.sides[s].indexOf(net.myId) >= 0) return s;
+  return -1;
+}
+function updateQueueBar(){
+  var bar = document.getElementById("queueBar");
+  if (!isOnline() || !lobby.players.length){ bar.style.display = "none"; return; }
+  var tags = [];
+  if (lobby.teams) tags.push("Teams 2v2");
+  if (lobby.rotation) tags.push("Winner stays");
+  var html;
+  if (lobby.started){
+    html = "Shooting: <b>" + escapeHtml(playerName(currentShooterId())) + "</b>";
+    if (lobby.queue.length)
+      html += " · Queue: " + lobby.queue.map(function(id){ return escapeHtml(playerName(id)); }).join(" → ");
+  } else {
+    html = "Lobby: " + lobby.players.map(function(p){ return escapeHtml(p.name); }).join(", ");
+  }
+  if (tags.length) html += " · " + tags.join(" · ");
+  if (net.role === "host" && net.spectators.length)
+    html += " · Spectators: " + net.spectators.length;
+  bar.innerHTML = html;
+  bar.style.display = "block";
+}
+function renderRoster(){
+  var el = document.getElementById("rosterList");
+  if (!lobby.players.length){
+    el.innerHTML = '<div class="rempty">No table yet — host one, or join with a code.</div>';
+  } else {
+    el.innerHTML = lobby.players.map(function(p){
+      var badge = p.id === "host" ? "Host" : "";
+      if (lobby.started && currentShooterId() === p.id) badge = "Shooting";
+      else if (lobby.started && (lobby.sides[0].indexOf(p.id) >= 0 || lobby.sides[1].indexOf(p.id) >= 0)) badge = "Playing";
+      else if (lobby.started && lobby.queue.indexOf(p.id) >= 0) badge = "Queue #" + (lobby.queue.indexOf(p.id) + 1);
+      if (p.id === net.myId) badge += (badge ? " · " : "") + "You";
+      return '<div class="rrow"><span>' + escapeHtml(p.name) + '</span>' +
+             (badge ? '<span class="badge">' + badge + '</span>' : "") + '</div>';
+    }).join("");
+  }
+  document.getElementById("lobbySettings").textContent = lobby.players.length ?
+    (sel.mode === "9" ? "9-Ball" : "8-Ball") + " · Rotation " + (lobby.rotation ? "on" : "off") +
+    " · Teams " + (lobby.teams ? "2v2" : "off") : "";
+  var hc = document.getElementById("hostControls");
+  hc.style.display = net.role === "host" ? "block" : "none";
+  if (net.role === "host"){
+    var rb = document.getElementById("rotationBtn"), tb = document.getElementById("teamsBtn");
+    rb.textContent = "Rotation: " + (lobby.rotation ? "On" : "Off");
+    rb.classList.toggle("on", lobby.rotation);
+    tb.textContent = "Teams 2v2: " + (lobby.teams ? "On" : "Off");
+    tb.classList.toggle("on", lobby.teams);
+    tb.disabled = lobby.players.length !== 4 || lobby.started;
+    var sb = document.getElementById("startMatchBtn");
+    sb.disabled = lobby.started || lobby.players.length < 2 || (lobby.teams && lobby.players.length !== 4);
+    sb.textContent = lobby.started ? "Game in progress" :
+      lobby.players.length < 2 ? "Waiting for players…" : "Start game";
+  }
+  updateQueueBar();
+  updateConnStatus();
+}
+function updateConnStatus(){
+  var el = document.getElementById("connStatus");
+  if (el) el.textContent = "Players: " + Math.max(lobby.players.length, net.role === "host" ? 1 : 0) +
+    "/4 · Spectators: " + net.spectators.length;
+}
+function serializeBalls(){
+  return G.balls.map(function(b){
+    return [b.n, Math.round(b.x*10)/10, Math.round(b.y*10)/10,
+            Math.round(b.vx*10)/10, Math.round(b.vy*10)/10, b.active ? 1 : 0];
+  });
+}
+/* peer data is untrusted: coerce everything to plain numbers/strings */
+function num(v, fallback, min, max){
+  v = Number(v);
+  if (!isFinite(v)) return fallback;
+  return Math.max(min, Math.min(max, v));
+}
+function cleanSpin(s){
+  return {x:num(s && s.x, 0, -1, 1), y:num(s && s.y, 0, -1, 1)};
+}
+function cleanIds(a){
+  if (!Array.isArray(a)) return [];
+  return a.slice(0, 4).map(function(id){ return String(id).slice(0, 64); });
+}
+function sanitizeLobby(l){
+  l = l || {};
+  return {
+    players: (Array.isArray(l.players) ? l.players : []).slice(0, 4).map(function(p){
+      return {id:String(p && p.id).slice(0, 64), name:String((p && p.name) || "Player").slice(0, 18)};
+    }),
+    queue: cleanIds(l.queue),
+    sides: [cleanIds(l.sides && l.sides[0]), cleanIds(l.sides && l.sides[1])],
+    sideNames: [String((l.sideNames && l.sideNames[0]) || "").slice(0, 40),
+                String((l.sideNames && l.sideNames[1]) || "").slice(0, 40)],
+    sideShot: [Math.floor(num(l.sideShot && l.sideShot[0], 0, 0, 999)),
+               Math.floor(num(l.sideShot && l.sideShot[1], 0, 0, 999))],
+    rotation: !!l.rotation, teams: !!l.teams, started: !!l.started,
+    breaker: l.breaker === 1 ? 1 : 0
+  };
+}
+function applyBallData(data){
+  if (!Array.isArray(data)) return;
+  G.balls = data.slice(0, 16).map(function(a){
+    a = Array.isArray(a) ? a : [];
+    return {n:Math.floor(num(a[0], 0, 0, 15)),
+            x:num(a[1], W/2, -60, W + 60), y:num(a[2], H/2, -60, H + 60),
+            vx:num(a[3], 0, -2000, 2000), vy:num(a[4], 0, -2000, 2000),
+            active:!!a[5]};
+  });
+}
+function lobbyPayload(){
+  return {players:lobby.players, queue:lobby.queue, sides:lobby.sides,
+          sideNames:[sideLabel(0), sideLabel(1)], sideShot:lobby.sideShot,
+          rotation:lobby.rotation, teams:lobby.teams, started:lobby.started,
+          breaker:lobby.breaker};
+}
+function statePayload(){
+  return {t:"state", mode:G.mode, aim:aim,
+    players:G.players.map(function(p){ return {name:p.name, group:p.group, pocketed:p.pocketed.slice()}; }),
+    current:G.current, balls:serializeBalls(), ballInHand:G.ballInHand,
+    isBreak:G.isBreak, over:G.over, practiceCount:G.practiceCount,
+    result:G.result || null, lobby:lobbyPayload(),
+    msg:(G.over && G.result) ? G.result.title : msgEl.textContent};
+}
+function netSend(obj){ if (net.conn && net.conn.open) net.conn.send(obj); }
+function netBroadcast(obj){
+  Object.keys(net.playerConns).forEach(function(id){
+    var c = net.playerConns[id]; if (c && c.open) c.send(obj);
+  });
+  net.spectators.forEach(function(c){ if (c.open) c.send(obj); });
+}
+function broadcastState(){
+  if (net.role !== "host") return;
+  renderRoster(); refreshHUD();
+  netBroadcast(statePayload());
+}
+/* roster/settings changes mid-shot must not reset everyone's ball simulation */
+function broadcastLobbyOrState(){
+  if (net.role !== "host") return;
+  renderRoster(); refreshHUD();
+  if (G.moving) netBroadcast({t:"lobby", lobby:lobbyPayload()});
+  else netBroadcast(statePayload());
+}
+function applyState(s){
+  net.awaitingState = false; net.watchRetries = 0;
+  power = 0; spin = {x:0,y:0}; updateSpinUI();
+  lobby = sanitizeLobby(s.lobby);
+  var cleanPlayers = (Array.isArray(s.players) ? s.players : []).slice(0, 2).map(function(p){
+    return {name:String((p && p.name) || "Player").slice(0, 40),
+            group:(p && (p.group === "solid" || p.group === "stripe")) ? p.group : null,
+            pocketed:(Array.isArray(p && p.pocketed) ? p.pocketed : [])
+              .map(function(n){ return Math.floor(Number(n)); })
+              .filter(function(n, i, a){ return n >= 1 && n <= 15 && a.indexOf(n) === i; })};
+  });
+  while (cleanPlayers.length < 2) cleanPlayers.push({name:"Player", group:null, pocketed:[]});
+  G = {mode:(s.mode === "9" ? "9" : "8"), opp:"online", diff:"medium", players:cleanPlayers,
+       current:(s.current === 1 ? 1 : 0),
+       balls:[], moving:false, over:!!s.over, ballInHand:!!s.ballInHand, isBreak:!!s.isBreak,
+       shot:null, practiceCount:0, started:true,
+       result:s.result ? {title:String(s.result.title || "").slice(0, 80),
+                          text:String(s.result.text || "").slice(0, 160),
+                          winnerSide:(s.result.winnerSide === 0 || s.result.winnerSide === 1)
+                            ? s.result.winnerSide : null} : null};
+  applyBallData(s.balls);
+  if (G.balls.some(function(b){ return b.active && (b.vx !== 0 || b.vy !== 0); })){
+    G.moving = true; net.awaitingState = true;   // joined mid-shot: keep simulating
+  }
+  sel.mode = s.mode; sel.opp = "online";
+  syncSegUI("modeSeg", "data-mode", sel.mode);
+  syncSegUI("oppSeg", "data-opp", "online");
+  syncMenu();
+  net.myIndex = mySide();
+  aim = num(s.aim, aim, -Math.PI*2, Math.PI*2);
+  setMsg(String(s.msg || "").slice(0, 160));
+  renderRoster(); refreshHUD(); resize();
+  if (net.role === "spectator")
+    specStatus("Spectating · " + (s.mode === "9" ? "9-Ball" : "8-Ball") + " · Table " + net.code);
+  if (s.over && s.result){
+    document.getElementById("resultTitle").textContent = s.result.title;
+    document.getElementById("resultText").textContent = s.result.text;
+    document.getElementById("rematchBtn").textContent =
+      net.role === "host" ? (lobby.rotation && lobby.queue.length ? "Next game — winner stays" : "Rematch")
+                          : "Request rematch";
+    document.getElementById("changeBtn").textContent =
+      net.role === "host" ? "Back to lobby" : "Leave table";
+    document.getElementById("menuBody").style.display = "none";
+    document.getElementById("resultBody").style.display = "block";
+    overlayReason = "result";
+    setTimeout(function(){ document.getElementById("overlay").classList.remove("hidden"); }, 500);
+  } else if (!lobby.started){
+    if (net.role === "spectator"){
+      document.getElementById("overlay").classList.add("hidden");
+      overlayReason = null;
+      setMsg("Waiting for the host to start…");
+      specStatus("In lobby · " + lobby.players.length + " player(s) · Table " + net.code);
+    } else {
+      document.getElementById("menuBody").style.display = "block";
+      document.getElementById("resultBody").style.display = "none";
+      document.getElementById("resumeBtn").style.display = "none";
+      overlayReason = "waiting";
+      document.getElementById("overlay").classList.remove("hidden");
+      if (net.role === "guest") netStatus("In the lobby — waiting for the host to start.");
+    }
+  } else if (overlayReason === "waiting" || overlayReason === "result" || !net.joinedOnce){
+    document.getElementById("overlay").classList.add("hidden");
+    overlayReason = null;
+    document.getElementById("menuBody").style.display = "block";
+    document.getElementById("resultBody").style.display = "none";
+  }
+  net.joinedOnce = true;
+}
+function genCode(){
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
+  for (var i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+function peerIdFor(code){ return "velvet-rail-v1-" + code.toLowerCase(); }
+function inviteUrl(kind){
+  if (location.protocol !== "http:" && location.protocol !== "https:") return "";
+  return location.href.split("#")[0].split("?")[0] + "#" + kind + "=" + net.code;
+}
+function updateHostInfoUI(){
+  document.getElementById("joinCode").textContent = net.code || "-----";
+  var url = inviteUrl("join"), input = document.getElementById("inviteLink");
+  input.value = url;
+  input.style.display = url ? "block" : "none";
+  document.getElementById("copyLinkBtn").textContent = url ? "Copy player link" : "Copy player code";
+  document.getElementById("copyWatchBtn").textContent = url ? "Copy projector link" : "Copy watch code";
+  document.getElementById("shareBtn").style.display =
+    (url && navigator.share) ? "block" : "none";
+  updateConnStatus();
+}
+function copyText(text, okMsg){
+  function done(){ netStatus(okMsg); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ netStatus("Copy this: " + text); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+function peerUnavailableMsg(){
+  return "Online play couldn't load (PeerJS blocked or offline). " +
+         "Local modes still work — check your connection and try again.";
+}
+function leaveOnline(){
+  clearTimeout(net.joinTimer); clearTimeout(net.retryTimer);
+  var role = net.role;
+  net.role = null; net.connected = false; net.awaitingState = false;
+  net.everConnected = false; net.joinedOnce = false;
+  try{ if (net.conn) net.conn.close(); }catch(e){}
+  Object.keys(net.playerConns).forEach(function(id){
+    try{ net.playerConns[id].close(); }catch(e){}
+  });
+  net.spectators.forEach(function(c){ try{ c.close(); }catch(e){} });
+  try{ if (net.peer) net.peer.destroy(); }catch(e){}
+  net.conn = null; net.peer = null; net.playerConns = {}; net.spectators = [];
+  net.code = null; net.myId = null; net.myIndex = 0;
+  lobby = {players:[], queue:[], sides:[[],[]], sideNames:["",""], sideShot:[0,0],
+           rotation:true, teams:false, started:false, breaker:0};
+  document.body.classList.remove("spectator");
+  document.getElementById("hostInfo").style.display = "none";
+  if (role) { renderRoster(); }
+  updateQueueBar(); resize();
+}
+/* ----- host ----- */
+function hostOnline(){
+  if (typeof Peer === "undefined"){ netStatus(peerUnavailableMsg()); return; }
+  leaveOnline();
+  if (sel.mode === "practice"){ sel.mode = "8"; syncSegUI("modeSeg", "data-mode", "8"); }
+  net.role = "host"; net.myId = "host"; net.myIndex = 0;
+  newGame(sel.mode, "online", "medium");
+  lobby.players = [{id:"host", name:myDisplayName()}];
+  lobby.queue = ["host"];
+  overlayReason = "waiting";
+  document.getElementById("hostInfo").style.display = "block";
+  netStatus("Opening table…");
+  renderRoster(); refreshHUD();
+  createHostPeer(0);
+}
+function createHostPeer(attempt){
+  net.code = genCode();
+  updateHostInfoUI();
+  var peer = new Peer(peerIdFor(net.code));
+  net.peer = peer;
+  peer.on("open", function(){
+    if (net.role !== "host") return;
+    net.connected = true;
+    netStatus("Table open — share the player code/link. Start when 2+ are in the lobby.");
+    renderRoster();
+  });
+  peer.on("connection", function(conn){ setupHostConn(conn); });
+  peer.on("error", function(err){
+    if (net.role !== "host") return;
+    if (err.type === "unavailable-id" && attempt < 6){
+      try{ peer.destroy(); }catch(e){}
+      createHostPeer(attempt + 1);
+    } else if (err.type !== "peer-unavailable"){
+      netStatus("Online error (" + err.type + "). Local modes still work; try hosting again.");
+    }
+  });
+  peer.on("disconnected", function(){ try{ peer.reconnect(); }catch(e){} });
+}
+function setupHostConn(conn){
+  conn.on("data", function(d){ handleNetData(d, conn); });
+  conn.on("close", function(){
+    if (net.role !== "host") return;
+    var si = net.spectators.indexOf(conn);
+    if (si >= 0){ net.spectators.splice(si, 1); renderRoster(); return; }
+    var id = conn.peer;
+    if (net.playerConns[id] === conn){
+      delete net.playerConns[id];
+      removePlayer(id);
+    }
+  });
+  conn.on("error", function(){});
+}
+function removePlayer(id){
+  var name = playerName(id);
+  var activeSide = lobby.sides[0].indexOf(id) >= 0 ? 0 :
+                   lobby.sides[1].indexOf(id) >= 0 ? 1 : -1;
+  lobby.players = lobby.players.filter(function(p){ return p.id !== id; });
+  lobby.queue = lobby.queue.filter(function(q){ return q !== id; });
+  if (lobby.players.length < 4) lobby.teams = lobby.teams && lobby.started;
+  if (lobby.started && !G.over && activeSide >= 0){
+    var winner = 1 - activeSide;
+    endGame(sideLabel(winner) + " wins by forfeit",
+            name + " disconnected mid-game.", winner);
+    setMsg(name + " disconnected — " + sideLabel(winner) + " wins by forfeit.");
+  } else if (!lobby.started){
+    netStatus(name + " left the lobby.");
+  }
+  broadcastLobbyOrState();
+}
+function startMatch(sides, queue, breaker){
+  lobby.sides = sides; lobby.queue = queue; lobby.breaker = breaker;
+  lobby.sideShot = [0, 0]; lobby.started = true;
+  lobby.teams = sides[0].length === 2 && sides[1].length === 2;
+  newGame(sel.mode, "online", "medium");
+  G.players[0].name = sideLabel(0);
+  G.players[1].name = sideLabel(1);
+  G.current = breaker;
+  net.myIndex = mySide();
+  setMsg(playerName(currentShooterId()) + " breaks. Drag to aim.");
+  document.getElementById("overlay").classList.add("hidden");
+  overlayReason = null;
+  broadcastState();
+  resize();
+}
+function hostStartFromLobby(){
+  if (net.role !== "host" || lobby.started) return;
+  var ids = lobby.players.map(function(p){ return p.id; });
+  if (ids.length < 2){ netStatus("Need at least 2 players to start."); return; }
+  if (lobby.teams){
+    if (ids.length !== 4){ netStatus("Teams 2v2 needs exactly 4 players."); return; }
+    startMatch([[ids[0], ids[2]], [ids[1], ids[3]]], [], 0);
+  } else {
+    startMatch([[ids[0]], [ids[1]]], ids.slice(2), 0);
+  }
+}
+function hostNextGame(){
+  if (net.role !== "host" || !G.over) return;
+  var present = {};
+  lobby.players.forEach(function(p){ present[p.id] = true; });
+  var winner = (G.result && typeof G.result.winnerSide === "number") ? G.result.winnerSide : 0;
+  var loser = 1 - winner;
+  var wSide = lobby.sides[winner].filter(function(id){ return present[id]; });
+  var lSide = lobby.sides[loser].filter(function(id){ return present[id]; });
+  var queue = lobby.queue.filter(function(id){ return present[id]; });
+  var sides, breaker;
+  if (lobby.teams && wSide.length === 2 && lSide.length === 2){
+    sides = lobby.rotation ? [[wSide[0], lSide[0]], [wSide[1], lSide[1]]]
+                           : [lobby.sides[0].slice(), lobby.sides[1].slice()];
+    breaker = 1 - lobby.breaker;
+  } else if (lobby.rotation && wSide.length === 1){
+    var pool = queue.concat(lSide);
+    if (pool.length){
+      sides = [wSide, [pool.shift()]];
+      queue = pool;
+      breaker = 1;
+    } else if (lSide.length === 1){
+      sides = [wSide, lSide]; breaker = 1 - lobby.breaker;
+    }
+  } else {
+    sides = [lobby.sides[0].filter(function(id){ return present[id]; }),
+             lobby.sides[1].filter(function(id){ return present[id]; })];
+    [0, 1].forEach(function(s){
+      while (!sides[s].length && queue.length) sides[s].push(queue.shift());
+    });
+    breaker = 1 - lobby.breaker;
+  }
+  if (!sides || !sides[0].length || !sides[1].length){
+    hostBackToLobby("Not enough players for another game — back to the lobby.");
+    return;
+  }
+  startMatch(sides, queue, breaker);
+}
+function hostBackToLobby(note){
+  if (net.role !== "host") return;
+  lobby.started = false;
+  lobby.sides = [[], []];
+  lobby.queue = lobby.players.map(function(p){ return p.id; });
+  if (lobby.players.length !== 4) lobby.teams = false;
+  newGame(sel.mode, "online", "medium");
+  setMsg("Lobby — host starts when ready.");
+  document.getElementById("menuBody").style.display = "block";
+  document.getElementById("resultBody").style.display = "none";
+  document.getElementById("resumeBtn").style.display = "none";
+  overlayReason = "waiting";
+  document.getElementById("overlay").classList.remove("hidden");
+  if (note) netStatus(note);
+  broadcastState();
+}
+/* ----- guest / spectator ----- */
+function joinOnline(rawCode, asSpectator){
+  var code = String(rawCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (code.length < 4){
+    netStatus("Enter the join code from the host first.");
+    return;
+  }
+  if (typeof Peer === "undefined"){
+    netStatus(peerUnavailableMsg());
+    if (asSpectator) specStatus("Online unavailable — PeerJS blocked or offline");
+    return;
+  }
+  var retries = net.watchRetries;
+  leaveOnline();
+  net.watchRetries = retries;
+  net.role = asSpectator ? "spectator" : "guest";
+  net.myIndex = asSpectator ? -1 : 1;
+  net.code = code;
+  document.body.classList.toggle("spectator", asSpectator);
+  if (asSpectator){
+    if (!net.joinedOnce) newGame(sel.mode === "practice" ? "8" : sel.mode, "online", "medium");
+    document.getElementById("overlay").classList.add("hidden");
+    overlayReason = null;
+    setMsg("Waiting for table " + code + "…");
+    specStatus("Connecting to table " + code + "…");
+  } else {
+    overlayReason = "waiting";
+    netStatus("Joining table " + code + "…");
+  }
+  resize();
+  var peer = new Peer();
+  net.peer = peer;
+  clearTimeout(net.joinTimer);
+  net.joinTimer = setTimeout(function(){
+    if (net.connected || !net.role) return;
+    if (net.role === "spectator") scheduleWatchRetry();
+    else netStatus("Couldn't reach that table — check the code and that the host is waiting, then try again.");
+  }, 15000);
+  peer.on("open", function(id){
+    if (!net.role) return;
+    net.myId = id;
+    var conn = peer.connect(peerIdFor(code), {reliable:true});
+    net.conn = conn;
+    conn.on("open", function(){
+      if (!net.role) return;
+      net.connected = true; net.everConnected = true;
+      clearTimeout(net.joinTimer);
+      conn.send({t:"hello", role:asSpectator ? "spectator" : "player", name:myDisplayName()});
+      if (asSpectator) specStatus("Connected — waiting for the table…");
+      else netStatus("Connected — joining the lobby…");
+    });
+    conn.on("data", function(d){ handleNetData(d, conn); });
+    conn.on("close", function(){
+      if (!net.role || net.conn !== conn) return;
+      net.connected = false; net.awaitingState = false;
+      if (net.role === "spectator"){
+        specStatus("Connection lost — reconnecting…");
+        setMsg("Connection lost — reconnecting to table " + net.code + "…");
+        scheduleWatchRetry();
+      } else if (net.role === "guest"){
+        setMsg("Host disconnected — table closed.");
+        document.getElementById("codeInput").value = net.code || "";
+        document.getElementById("menuBody").style.display = "block";
+        document.getElementById("resultBody").style.display = "none";
+        document.getElementById("resumeBtn").style.display = "none";
+        overlayReason = "menu";
+        document.getElementById("overlay").classList.remove("hidden");
+        netStatus("Host disconnected — the table is closed. Rejoin with the code if they reopen it.");
+        refreshHUD();
+      }
+    });
+    conn.on("error", function(){});
+  });
+  peer.on("error", function(err){
+    if (!net.role) return;
+    if (err.type === "peer-unavailable"){
+      if (net.role === "spectator") scheduleWatchRetry();
+      else netStatus("No table with that code — check it and make sure the host is waiting.");
+    } else if (err.type !== "network" && err.type !== "disconnected"){
+      netStatus("Online error (" + err.type + "). Local modes still work.");
+      if (net.role === "spectator") specStatus("Connection error — retrying…"), scheduleWatchRetry();
+    }
+  });
+  peer.on("disconnected", function(){ try{ peer.reconnect(); }catch(e){} });
+}
+function scheduleWatchRetry(){
+  if (net.role !== "spectator" || net.retryTimer) return;
+  if (net.watchRetries >= 20){
+    specStatus("Couldn't reach the table — check the code; the host may have closed it.");
+    setMsg("Waiting for table " + net.code + " — couldn't connect.");
+    return;
+  }
+  net.watchRetries++;
+  var code = net.code;
+  net.retryTimer = setTimeout(function(){
+    net.retryTimer = null;
+    if (net.role === "spectator") joinOnline(code, true);
+  }, 2500);
+}
+/* ----- message handling ----- */
+function applyAim(d){
+  if (!G || G.moving || !lobby.started) return;
+  if (currentShooterId() === net.myId) return;
+  aim = num(d.aim, aim, -Math.PI*2, Math.PI*2);
+  power = num(d.power, 0, 0, 1);
+  spin = cleanSpin(d.spin);
+  var bihChanged = G.ballInHand !== !!d.bih;
+  G.ballInHand = !!d.bih;
+  if (d.bih && d.cue){
+    cue().x = num(d.cue.x, cue().x, BR, W - BR);
+    cue().y = num(d.cue.y, cue().y, BR, H - BR);
+    cue().active = true;
+  }
+  updateSpinUI(); updatePowerUI();
+  if (bihChanged) refreshHUD();
+}
+function handleNetData(d, conn){
+  if (!d || !d.t) return;
+  if (net.role === "host"){
+    if (d.t === "hello"){
+      if (d.role === "spectator"){
+        if (net.spectators.indexOf(conn) < 0) net.spectators.push(conn);
+        conn.send(statePayload());
+        renderRoster();
+      } else {
+        if (lobby.players.length >= 4 && !lobby.players.some(function(p){ return p.id === conn.peer; })){
+          conn.send({t:"full"});
+          setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
+          return;
+        }
+        net.playerConns[conn.peer] = conn;
+        if (!lobby.players.some(function(p){ return p.id === conn.peer; })){
+          var name = String(d.name || "Guest").trim().slice(0, 18) || "Guest";
+          lobby.players.push({id:conn.peer, name:name});
+          if (!lobby.started || true) lobby.queue.push(conn.peer);
+          netStatus(name + (lobby.started ? " joined the queue." : " joined the lobby."));
+        }
+        conn.send(statePayload());
+        broadcastLobbyOrState();
+      }
+      return;
+    }
+    if (net.spectators.indexOf(conn) >= 0) return;   // spectators are read-only
+    if (net.playerConns[conn.peer] !== conn) return;
+    if (d.t === "aim"){
+      applyAim(d);
+      net.spectators.forEach(function(c){ if (c.open) c.send(d); });
+      Object.keys(net.playerConns).forEach(function(id){
+        var c = net.playerConns[id];
+        if (c !== conn && c.open) c.send(d);
+      });
+    } else if (d.t === "shoot"){
+      if (!lobby.started || G.moving || G.over || currentShooterId() !== conn.peer) return;
+      aim = num(d.aim, aim, -Math.PI*2, Math.PI*2);
+      spin = cleanSpin(d.spin); updateSpinUI();
+      if (G.ballInHand && d.cue && validCueSpot(d.cue.x, d.cue.y)){
+        cue().x = d.cue.x; cue().y = d.cue.y;
+      }
+      G.ballInHand = false;
+      shoot(Math.max(0.05, Math.min(1, d.power || 0.5)));
+    } else if (d.t === "place"){
+      if (!lobby.started || currentShooterId() !== conn.peer || !G.ballInHand) return;
+      if (d.cue && validCueSpot(d.cue.x, d.cue.y)){
+        cue().x = d.cue.x; cue().y = d.cue.y;
+        G.ballInHand = false;
+        setMsg(playerName(conn.peer) + " to shoot.");
+        broadcastState();
+      }
+    } else if (d.t === "rematch"){
+      if (G.over) hostNextGame();
+    } else if (d.t === "name"){
+      var nm = String(d.name || "").trim().slice(0, 18);
+      if (nm){
+        lobby.players.forEach(function(p){ if (p.id === conn.peer) p.name = nm; });
+        if (lobby.started && G){
+          G.players[0].name = sideLabel(0); G.players[1].name = sideLabel(1);
+        }
+        broadcastLobbyOrState();
+      }
+    }
+    return;
+  }
+  /* guest / spectator receiving from host */
+  if (d.t === "state") applyState(d);
+  else if (d.t === "lobby"){
+    lobby = sanitizeLobby(d.lobby); net.myIndex = mySide();
+    if (lobby.started && G){ G.players[0].name = sideLabel(0); G.players[1].name = sideLabel(1); }
+    renderRoster(); refreshHUD();
+  }
+  else if (d.t === "aim") applyAim(d);
+  else if (d.t === "pos"){ if (G && (G.moving || net.awaitingState)) applyBallData(d.balls); }
+  else if (d.t === "shot"){
+    if (!G || G.over) return;
+    applyBallData(d.balls);
+    G.current = (d.current === 1 ? 1 : 0);
+    aim = num(d.aim, aim, -Math.PI*2, Math.PI*2);
+    spin = cleanSpin(d.spin);
+    updateSpinUI();
+    net.awaitingState = true;
+    power = 0; updatePowerUI();
+    shoot(num(d.power, 0.5, 0.05, 1));
+  } else if (d.t === "full"){
+    var code = net.code;
+    leaveOnline();
+    sel.opp = "online"; syncSegUI("oppSeg", "data-opp", "online"); syncMenu();
+    document.getElementById("codeInput").value = code || "";
+    document.getElementById("overlay").classList.remove("hidden");
+    overlayReason = "menu";
+    netStatus("That table already has 4 players. Tap Watch to spectate instead.");
+    renderRoster();
+  }
+}
+/* ----- online UI wiring ----- */
+document.getElementById("hostBtn").addEventListener("click", function(){ audio(); hostOnline(); });
+document.getElementById("joinBtn").addEventListener("click", function(){
+  audio(); net.watchRetries = 0;
+  joinOnline(document.getElementById("codeInput").value, false);
+});
+document.getElementById("watchBtn").addEventListener("click", function(){
+  audio(); net.watchRetries = 0;
+  joinOnline(document.getElementById("codeInput").value, true);
+});
+var codeInputEl = document.getElementById("codeInput");
+codeInputEl.addEventListener("input", function(){ codeInputEl.value = codeInputEl.value.toUpperCase(); });
+codeInputEl.addEventListener("keydown", function(e){
+  if (e.key === "Enter") document.getElementById("joinBtn").click();
+});
+var nameInputEl = document.getElementById("nameInput");
+try{ nameInputEl.value = localStorage.getItem("velvetRailName") || ""; }catch(e){}
+nameInputEl.addEventListener("input", function(){
+  try{ localStorage.setItem("velvetRailName", nameInputEl.value.trim().slice(0, 18)); }catch(e){}
+  if (net.role === "host" && lobby.players.length){
+    lobby.players[0].name = myDisplayName();
+    if (lobby.started && G){
+      G.players[0].name = sideLabel(0); G.players[1].name = sideLabel(1);
+    }
+    broadcastLobbyOrState();
+  } else if (net.role === "guest" && net.connected){
+    netSend({t:"name", name:myDisplayName()});
+  }
+});
+document.getElementById("rotationBtn").addEventListener("click", function(){
+  if (net.role !== "host") return;
+  lobby.rotation = !lobby.rotation;
+  broadcastLobbyOrState();
+});
+document.getElementById("teamsBtn").addEventListener("click", function(){
+  if (net.role !== "host" || lobby.started || lobby.players.length !== 4) return;
+  lobby.teams = !lobby.teams;
+  broadcastState();
+});
+document.getElementById("startMatchBtn").addEventListener("click", function(){
+  audio(); hostStartFromLobby();
+});
+document.getElementById("copyLinkBtn").addEventListener("click", function(){
+  var url = inviteUrl("join");
+  copyText(url || net.code, url ? "Player link copied — send it to your opponent." : "Player code copied: " + net.code);
+});
+document.getElementById("copyWatchBtn").addEventListener("click", function(){
+  var url = inviteUrl("watch");
+  copyText(url || net.code, url ? "Projector link copied — open it on the big screen." : "Watch code copied: " + net.code + " (use Watch on the other device)");
+});
+document.getElementById("shareBtn").addEventListener("click", function(){
+  var url = inviteUrl("join");
+  if (navigator.share && url)
+    navigator.share({title:"Velvet Rail pool", text:"Join my pool table — code " + net.code, url:url}).catch(function(){});
+});
+document.getElementById("cancelHostBtn").addEventListener("click", function(){
+  leaveOnline();
+  netStatus("Table closed.");
+  renderRoster();
+});
+document.getElementById("fsBtn").addEventListener("click", function(){
+  try{
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+});
+document.getElementById("specLeaveBtn").addEventListener("click", function(){
+  leaveOnline();
+  sel.opp = "online"; syncSegUI("oppSeg", "data-opp", "online"); syncMenu();
+  document.getElementById("menuBody").style.display = "block";
+  document.getElementById("resultBody").style.display = "none";
+  document.getElementById("resumeBtn").style.display = "none";
+  overlayReason = "menu";
+  document.getElementById("overlay").classList.remove("hidden");
+  netStatus("Left spectator view.");
+  renderRoster();
+});
+window.addEventListener("beforeunload", function(){
+  try{ if (net.peer) net.peer.destroy(); }catch(e){}
+});
+
+/* ---------------- menu ---------------- */
+var sel = {mode:"8", opp:"ai", diff:"medium"};
+function wireSeg(id, key, attr, after){
+  var seg = document.getElementById(id);
+  seg.querySelectorAll("button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      seg.querySelectorAll("button").forEach(function(b){ b.classList.remove("on"); });
+      btn.classList.add("on");
+      sel[key] = btn.getAttribute(attr);
+      if (after) after();
+    });
+  });
+}
+wireSeg("modeSeg", "mode", "data-mode", function(){
+  syncMenu();
+  if (net.role === "host" && !lobby.started && sel.mode !== "practice"){
+    newGame(sel.mode, "online", "medium");
+    setMsg("Lobby — host starts when ready.");
+    broadcastState();
+  }
+});
+wireSeg("oppSeg", "opp", "data-opp", syncMenu);
+wireSeg("diffSeg", "diff", "data-diff", null);
+function syncSegUI(id, attr, value){
+  document.getElementById(id).querySelectorAll("button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute(attr) === value);
+  });
+}
+function syncMenu(){
+  if (sel.opp === "online" && sel.mode === "practice"){
+    sel.mode = "8"; syncSegUI("modeSeg", "data-mode", "8");
+  }
+  document.getElementById("diffRow").classList.toggle("show", sel.opp === "ai" && sel.mode !== "practice");
+  document.getElementById("onlinePanel").style.display = sel.opp === "online" ? "block" : "none";
+  document.getElementById("startBtn").style.display = sel.opp === "online" ? "none" : "block";
+  if (sel.opp === "online") renderRoster();
+}
+function startFromMenu(){
+  if (sel.opp === "online") return;   // online games start from the lobby
+  leaveOnline();
+  document.getElementById("overlay").classList.add("hidden");
+  overlayReason = null;
+  document.getElementById("menuBody").style.display = "block";
+  document.getElementById("resultBody").style.display = "none";
+  spinPad.classList.remove("open");
+  newGame(sel.mode, sel.mode === "practice" ? "2p" : sel.opp, sel.diff);
+  updateQueueBar();
+  resize();
+}
+document.getElementById("startBtn").addEventListener("click", function(){ audio(); startFromMenu(); });
+document.getElementById("rematchBtn").addEventListener("click", function(){
+  audio();
+  if (isOnline() && net.role === "host"){ hostNextGame(); return; }
+  if (isOnline() && net.role === "guest"){
+    netSend({t:"rematch"});
+    document.getElementById("rematchBtn").textContent = "Waiting for host…";
+    return;
+  }
+  startFromMenu();
+});
+document.getElementById("changeBtn").addEventListener("click", function(){
+  if (isOnline() && net.role === "host"){ hostBackToLobby(); return; }
+  if (isOnline()){
+    leaveOnline();
+    sel.opp = "online"; syncSegUI("oppSeg", "data-opp", "online"); syncMenu();
+    netStatus("Left the table.");
+    renderRoster();
+  }
+  document.getElementById("resultBody").style.display = "none";
+  document.getElementById("menuBody").style.display = "block";
+  overlayReason = "menu";
+});
+document.getElementById("menuBtn").addEventListener("click", function(){
+  aiToken++;   // pause any pending AI shot while menu is open
+  document.getElementById("resultBody").style.display = "none";
+  document.getElementById("menuBody").style.display = "block";
+  document.getElementById("resumeBtn").style.display =
+    (G && !G.over && (!isOnline() || lobby.started)) ? "block" : "none";
+  overlayReason = "menu";
+  if (isOnline()) renderRoster();
+  document.getElementById("overlay").classList.remove("hidden");
+});
+document.getElementById("resumeBtn").addEventListener("click", function(){
+  document.getElementById("overlay").classList.add("hidden");
+  overlayReason = null;
+  resize();
+  maybeAI();   // resume the house if it was mid-turn
+});
+
+/* ---------------- init ---------------- */
+newGame("8", "ai", "medium");       // a rack waits behind the menu
+renderRoster();
+resize();
+requestAnimationFrame(function(t){ lastT = t; requestAnimationFrame(loop); });
+window.addEventListener("orientationchange", function(){ setTimeout(resize, 60); });
+window.addEventListener("resize", function(){ if (document.body.classList.contains("spectator")) resize(); });
+(function(){
+  var m = location.hash.match(/(join|watch)=([A-Za-z0-9]+)/) ||
+          location.search.match(/(join|watch)=([A-Za-z0-9]+)/);
+  if (!m) return;
+  sel.opp = "online";
+  syncSegUI("oppSeg", "data-opp", "online");
+  syncMenu();
+  document.getElementById("codeInput").value = m[2].toUpperCase();
+  var watch = m[1] === "watch";
+  netStatus(watch ? "Opening projector view for table " + m[2].toUpperCase() + "…"
+                  : "Joining table " + m[2].toUpperCase() + "…");
+  setTimeout(function(){ joinOnline(m[2], watch); }, 350);
+})();
+</script>
+</body>
+</html>
