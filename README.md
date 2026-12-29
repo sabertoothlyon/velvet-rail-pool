@@ -1,6 +1,6 @@
 # Velvet Rail
 
-![Velvet Rail](assets/cover.svg)
+![Velvet Rail](assets/cover.jpg)
 
 
 An original after-dark mobile pool game, inspired by the concept of playpoolwith.me (no copied code or assets).
