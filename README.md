@@ -1,5 +1,6 @@
-**▶ Live site:** https://sabertoothlyon.github.io/velvet-rail-pool/
 # Velvet Rail
+
+**▶ Live site:** https://sabertoothlyon.github.io/velvet-rail-pool/
 
 ![Velvet Rail](assets/cover.svg)
 
