@@ -7,64 +7,126 @@
 <link rel="icon" href="data:,">
 <title>Velvet Rail — Mobile Pool</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Barlow+Condensed:wght@500;600&family=Pirata+One&family=Yellowtail&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" id="themeColorMeta" content="#060b0a">
+<script>try{var __t=(location.search+location.hash).match(/theme=(velvet|pirate|vice|vessel|kualoa|plain)/);document.documentElement.dataset.theme=__t?__t[1]:(localStorage.getItem("velvetRailTheme")||"velvet");}catch(e){document.documentElement.dataset.theme="velvet";}</script>
 <style>
+  :root,html[data-theme="velvet"]{
+    --ink-rgb:243,233,210;--accent-rgb:255,196,96;--accent2-rgb:255,207,135;--panel-rgb:255,244,214;
+    --glow-rgb:255,190,90;--msg-rgb:255,226,174;--heading:#ffe9bd;--msg-ink:#ffe2ae;--cam-ink:#ffe9bd;
+    --bg-a:#0a1210;--bg-b:#060b0a;--bg-c:#04070a;--bg-glow2:rgba(16,90,70,.35);
+    --card-a:#10201b;--card-b:#08120f;--overlay:rgba(4,8,7,.82);--pop-bg:rgba(10,16,14,.96);
+    --setball-bg:rgba(20,14,4,.88);--cam-bg:#07130f;--cam-fade:rgba(2,6,5,.88);--input-bg:rgba(0,0,0,.35);
+    --primary1:#ffc964;--primary2:#e09a2e;--primary2-rgb:224,154,46;--primary-ink:#2a1a04;
+    --font-display:"Playfair Display",Georgia,serif;--font-ui:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+    --card-radius:22px;--btn-radius:14px;--h1-size:42px;
+  }
+  html[data-theme="pirate"]{
+    --ink-rgb:62,40,18;--accent-rgb:146,64,32;--accent2-rgb:122,74,18;--panel-rgb:255,246,220;
+    --glow-rgb:255,236,190;--msg-rgb:92,52,16;--heading:#3d2408;--msg-ink:#5c340f;--cam-ink:#f7e3b0;
+    --bg-a:#e8d2a2;--bg-b:#d6b982;--bg-c:#bd955c;--bg-glow2:rgba(146,64,32,.22);
+    --card-a:#f4e3ba;--card-b:#e3ca94;--overlay:rgba(43,26,8,.70);--pop-bg:#f0deb2;
+    --setball-bg:rgba(246,230,190,.95);--cam-bg:#2a1a08;--cam-fade:rgba(26,15,3,.90);--input-bg:rgba(255,250,235,.60);
+    --primary1:#d9a441;--primary2:#a96f1c;--primary2-rgb:169,111,28;--primary-ink:#2e1c04;
+    --font-display:"Pirata One","Playfair Display",Georgia,serif;--font-ui:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+    --card-radius:8px;--btn-radius:6px;--h1-size:46px;
+  }
+  html[data-theme="vice"]{
+    --ink-rgb:255,230,245;--accent-rgb:255,45,149;--accent2-rgb:0,229,255;--panel-rgb:255,120,200;
+    --glow-rgb:255,45,149;--msg-rgb:125,243,255;--heading:#fff0f8;--msg-ink:#7df3ff;--cam-ink:#ffd6ec;
+    --bg-a:#1d0b38;--bg-b:#12062a;--bg-c:#0a0318;--bg-glow2:rgba(0,229,255,.20);
+    --card-a:#2c1154;--card-b:#150830;--overlay:rgba(10,2,26,.82);--pop-bg:rgba(28,11,61,.97);
+    --setball-bg:rgba(26,6,44,.92);--cam-bg:#14062e;--cam-fade:rgba(12,2,28,.90);--input-bg:rgba(0,0,0,.38);
+    --primary1:#ff2d95;--primary2:#7b2ff7;--primary2-rgb:123,47,247;--primary-ink:#ffffff;
+    --font-display:"Yellowtail","Playfair Display",cursive;--font-ui:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+    --card-radius:24px;--btn-radius:16px;--h1-size:48px;
+  }
+  html[data-theme="vessel"]{
+    --ink-rgb:205,235,255;--accent-rgb:0,200,255;--accent2-rgb:94,234,212;--panel-rgb:120,200,255;
+    --glow-rgb:0,160,255;--msg-rgb:155,231,255;--heading:#e6f7ff;--msg-ink:#9be7ff;--cam-ink:#c9f2ff;
+    --bg-a:#06203c;--bg-b:#031426;--bg-c:#020a16;--bg-glow2:rgba(0,200,255,.16);
+    --card-a:#072740;--card-b:#041426;--overlay:rgba(1,8,18,.85);--pop-bg:rgba(6,26,48,.97);
+    --setball-bg:rgba(4,24,44,.94);--cam-bg:#031426;--cam-fade:rgba(1,10,22,.90);--input-bg:rgba(0,0,0,.38);
+    --primary1:#38d6ff;--primary2:#0a84c6;--primary2-rgb:10,132,198;--primary-ink:#02121f;
+    --font-display:"IBM Plex Mono",ui-monospace,monospace;--font-ui:"IBM Plex Mono",ui-monospace,monospace;
+    --card-radius:6px;--btn-radius:4px;--h1-size:33px;
+  }
+  html[data-theme="kualoa"]{
+    --ink-rgb:240,234,214;--accent-rgb:232,184,106;--accent2-rgb:94,209,188;--panel-rgb:255,240,210;
+    --glow-rgb:255,205,130;--msg-rgb:205,238,226;--heading:#fdf3d8;--msg-ink:#cdeee2;--cam-ink:#eaf6ee;
+    --bg-a:#0a2e26;--bg-b:#06231f;--bg-c:#041612;--bg-glow2:rgba(20,140,120,.30);
+    --card-a:#0d332a;--card-b:#061c17;--overlay:rgba(3,18,14,.82);--pop-bg:rgba(8,34,28,.97);
+    --setball-bg:rgba(8,32,24,.92);--cam-bg:#06231f;--cam-fade:rgba(3,18,14,.90);--input-bg:rgba(0,0,0,.35);
+    --primary1:#e8c07a;--primary2:#c98f3d;--primary2-rgb:201,143,61;--primary-ink:#2a1c04;
+    --font-display:"Playfair Display",Georgia,serif;--font-ui:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+    --card-radius:20px;--btn-radius:14px;--h1-size:42px;
+  }
+  html[data-theme="plain"]{
+    --ink-rgb:28,33,38;--accent-rgb:38,92,72;--accent2-rgb:38,92,72;--panel-rgb:255,255,255;
+    --glow-rgb:255,255,255;--msg-rgb:38,92,72;--heading:#16191d;--msg-ink:#265c48;--cam-ink:#f2f4f5;
+    --bg-a:#f4f5f6;--bg-b:#eceef0;--bg-c:#dde1e4;--bg-glow2:rgba(255,255,255,.55);
+    --card-a:#ffffff;--card-b:#eef0f1;--overlay:rgba(30,34,38,.55);--pop-bg:#ffffff;
+    --setball-bg:#ffffff;--cam-bg:#20262b;--cam-fade:rgba(16,20,23,.90);--input-bg:#ffffff;
+    --primary1:#2f6b54;--primary2:#24543f;--primary2-rgb:36,84,63;--primary-ink:#ffffff;
+    --font-display:system-ui,-apple-system,sans-serif;--font-ui:system-ui,-apple-system,sans-serif;
+    --card-radius:16px;--btn-radius:10px;--h1-size:38px;
+  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{
     margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;
-    font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;color:#f3e9d2;
+    font-family:var(--font-ui);color:rgb(var(--ink-rgb));
     background:
-      radial-gradient(120% 55% at 50% -8%, rgba(255,190,90,.28), rgba(255,190,90,0) 55%),
-      radial-gradient(90% 70% at 50% 115%, rgba(16,90,70,.35), rgba(0,0,0,0) 60%),
-      linear-gradient(180deg,#0a1210 0%,#060b0a 55%,#04070a 100%);
+      radial-gradient(120% 55% at 50% -8%, rgba(var(--glow-rgb),.28), rgba(var(--glow-rgb),0) 55%),
+      radial-gradient(90% 70% at 50% 115%, var(--bg-glow2), rgba(0,0,0,0) 60%),
+      linear-gradient(180deg,var(--bg-a) 0%,var(--bg-b) 55%,var(--bg-c) 100%);
   }
   #app{height:100dvh;max-width:540px;margin:0 auto;display:flex;flex-direction:column;
     padding:max(env(safe-area-inset-top,0px),6px) 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
   /* ---------- header / players ---------- */
   header{display:flex;align-items:stretch;gap:8px;padding-top:4px}
-  .player{flex:1;min-width:0;background:rgba(255,244,214,.05);border:1px solid rgba(243,233,210,.14);
+  .player{flex:1;min-width:0;background:rgba(var(--panel-rgb),.05);border:1px solid rgba(var(--ink-rgb),.14);
     border-radius:12px;padding:5px 9px 6px;transition:border-color .25s,background .25s}
-  .player.active{border-color:rgba(255,196,96,.85);background:rgba(255,196,96,.10);
-    box-shadow:0 0 14px rgba(255,180,80,.18) inset}
-  .player .name{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:15.5px;letter-spacing:.02em;
+  .player.active{border-color:rgba(var(--accent-rgb),.85);background:rgba(var(--accent-rgb),.10);
+    box-shadow:0 0 14px rgba(var(--accent-rgb),.18) inset}
+  .player .name{font-family:var(--font-display);font-weight:800;font-size:15.5px;letter-spacing:.02em;
     white-space:nowrap;overflow:hidden;display:flex;align-items:baseline;gap:6px}
-  .player .name .grp{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:11.5px;
-    letter-spacing:.1em;text-transform:uppercase;color:#ffcf87;margin-left:auto;flex:0 0 auto}
+  .player .name .grp{font-family:var(--font-ui);font-weight:600;font-size:11.5px;
+    letter-spacing:.1em;text-transform:uppercase;color:rgb(var(--accent2-rgb));margin-left:auto;flex:0 0 auto}
   .tray{display:flex;gap:3px;min-height:15px;margin-top:3px;flex-wrap:wrap;align-items:center}
   .tray .dot{width:15px;height:15px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
     font-size:9px;font-weight:700;color:#1c1c1c;background:#fff;box-shadow:inset -2px -2px 3px rgba(0,0,0,.35)}
-  .tray .empty{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(243,233,210,.45)}
+  .tray .empty{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(var(--ink-rgb),.45)}
   #menuBtn{flex:0 0 auto;align-self:center}
-  .iconBtn{width:44px;height:44px;border-radius:12px;border:1px solid rgba(243,233,210,.22);
-    background:rgba(255,244,214,.06);color:#f3e9d2;font-size:19px;cursor:pointer}
-  .iconBtn:active{background:rgba(255,196,96,.22)}
+  .iconBtn{width:44px;height:44px;border-radius:12px;border:1px solid rgba(var(--ink-rgb),.22);
+    background:rgba(var(--panel-rgb),.06);color:rgb(var(--ink-rgb));font-size:19px;cursor:pointer}
+  .iconBtn:active{background:rgba(var(--accent-rgb),.22)}
   #msg{min-height:30px;display:flex;align-items:center;justify-content:center;text-align:center;
-    font-size:17px;letter-spacing:.06em;color:#ffe2ae;padding:2px 4px}
+    font-size:17px;letter-spacing:.06em;color:var(--msg-ink);padding:2px 4px}
   /* ---------- table ---------- */
   #stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
-  canvas{display:block;border-radius:26px;box-shadow:0 24px 50px rgba(0,0,0,.65),0 0 70px rgba(255,180,80,.10)}
+  canvas{display:block;border-radius:26px;box-shadow:0 24px 50px rgba(0,0,0,.65),0 0 70px rgba(var(--accent-rgb),.10)}
   #setBall{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;
-    min-height:46px;padding:10px 22px;border-radius:999px;border:1px solid #ffcf87;
-    background:rgba(20,14,4,.88);color:#ffe2ae;font:600 17px "Barlow Condensed",sans-serif;
+    min-height:46px;padding:10px 22px;border-radius:999px;border:1px solid rgb(var(--accent2-rgb));
+    background:var(--setball-bg);color:var(--msg-ink);font:600 17px var(--font-ui);
     letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
   /* ---------- controls ---------- */
   #controls{padding:6px 0 8px;position:relative}
   #toolRow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-  .tool{height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(243,233,210,.22);
-    background:rgba(255,244,214,.06);color:#f3e9d2;font:600 15px "Barlow Condensed",sans-serif;
+  .tool{height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(var(--ink-rgb),.22);
+    background:rgba(var(--panel-rgb),.06);color:rgb(var(--ink-rgb));font:600 15px var(--font-ui);
     letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-  .tool:active,.tool.on{background:rgba(255,196,96,.24);border-color:rgba(255,196,96,.7)}
+  .tool:active,.tool.on{background:rgba(var(--accent-rgb),.24);border-color:rgba(var(--accent-rgb),.7)}
   .tool .big{font-size:20px;line-height:1}
-  #aimHint{flex:1;text-align:center;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,233,210,.55)}
+  #aimHint{flex:1;text-align:center;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:rgba(var(--ink-rgb),.55)}
   #spinBtn{position:relative;border-radius:50%;width:44px;padding:0;background:radial-gradient(circle at 35% 30%,#fff,#cfc7b4 70%,#9a917c)}
   #spinDot{position:absolute;width:9px;height:9px;border-radius:50%;background:#c0392b;left:50%;top:50%;
     transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
   #spinPad{position:absolute;right:2px;bottom:118px;width:132px;padding:10px;border-radius:16px;display:none;
-    background:rgba(10,16,14,.96);border:1px solid rgba(255,207,135,.45);z-index:5;text-align:center;
+    background:var(--pop-bg);border:1px solid rgba(var(--accent2-rgb),.45);z-index:5;text-align:center;
     box-shadow:0 16px 40px rgba(0,0,0,.6)}
   #spinPad.open{display:block}
-  #spinPad p{margin:0 0 8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#ffcf87}
+  #spinPad p{margin:0 0 8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgb(var(--accent2-rgb))}
   #spinBall{position:relative;width:104px;height:104px;margin:0 auto;border-radius:50%;cursor:pointer;touch-action:none;
     background:radial-gradient(circle at 35% 30%,#ffffff,#ddd5c0 65%,#a89d84);
     box-shadow:inset -8px -10px 18px rgba(0,0,0,.25)}
@@ -74,14 +136,14 @@
   #spinMark{position:absolute;width:16px;height:16px;border-radius:50%;background:#c0392b;left:50%;top:50%;
     transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.4)}
   #spinPad button{margin-top:9px;min-height:38px;padding:6px 16px;border-radius:999px;cursor:pointer;
-    border:1px solid rgba(243,233,210,.35);background:transparent;color:#f3e9d2;
-    font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+    border:1px solid rgba(var(--ink-rgb),.35);background:transparent;color:rgb(var(--ink-rgb));
+    font:600 14px var(--font-ui);letter-spacing:.12em;text-transform:uppercase}
   /* power */
   #powerWrap{display:flex;align-items:center;gap:10px}
-  #powerLabel{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#ffcf87;flex:0 0 auto}
+  #powerLabel{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:rgb(var(--accent2-rgb));flex:0 0 auto}
   #power{flex:1;height:46px;border-radius:999px;position:relative;cursor:pointer;touch-action:none;
     background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.35));
-    border:1px solid rgba(243,233,210,.25);overflow:hidden}
+    border:1px solid rgba(var(--ink-rgb),.25);overflow:hidden}
   #powerFill{position:absolute;inset:0;width:0%;border-radius:999px;
     background:linear-gradient(90deg,#2e9e6b,#e8c832 55%,#e07b24 80%,#d63a2a)}
   #powerText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -89,73 +151,73 @@
     text-shadow:0 1px 4px rgba(0,0,0,.8);pointer-events:none}
   /* ---------- overlay / menu ---------- */
   #overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;
-    background:radial-gradient(100% 60% at 50% 0%,rgba(255,190,90,.20),rgba(0,0,0,0) 55%),rgba(4,8,7,.82);
+    background:radial-gradient(100% 60% at 50% 0%,rgba(var(--glow-rgb),.20),rgba(0,0,0,0) 55%),var(--overlay);
     backdrop-filter:blur(3px)}
   #overlay.hidden{display:none}
-  .card{width:min(430px,100%);max-height:92dvh;overflow:auto;border-radius:22px;padding:26px 24px 22px;text-align:center;
-    background:linear-gradient(180deg,#10201b,#08120f);border:1px solid rgba(255,207,135,.35);
+  .card{width:min(430px,100%);max-height:92dvh;overflow:auto;border-radius:var(--card-radius);padding:26px 24px 22px;text-align:center;
+    background:linear-gradient(180deg,var(--card-a),var(--card-b));border:1px solid rgba(var(--accent2-rgb),.35);
     box-shadow:0 30px 70px rgba(0,0,0,.7)}
-  .card h1{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:42px;line-height:1.02;margin:0;color:#ffe9bd}
-  .card h1 em{font-style:italic;font-weight:600;color:#ffcf87}
-  .card .sub{margin:8px 0 4px;font-size:16px;letter-spacing:.22em;text-transform:uppercase;color:rgba(243,233,210,.65)}
-  .card h2{font-family:"Playfair Display",Georgia,serif;font-size:30px;margin:0 0 6px;color:#ffe9bd}
-  .card .result{font-size:18px;color:rgba(243,233,210,.85);margin:0 0 6px}
-  .groupLabel{margin:18px 0 8px;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#ffcf87;text-align:left}
+  .card h1{font-family:var(--font-display);font-weight:800;font-size:var(--h1-size);line-height:1.02;margin:0;color:var(--heading)}
+  .card h1 em{font-style:italic;font-weight:600;color:rgb(var(--accent2-rgb))}
+  .card .sub{margin:8px 0 4px;font-size:16px;letter-spacing:.22em;text-transform:uppercase;color:rgba(var(--ink-rgb),.65)}
+  .card h2{font-family:var(--font-display);font-size:30px;margin:0 0 6px;color:var(--heading)}
+  .card .result{font-size:18px;color:rgba(var(--ink-rgb),.85);margin:0 0 6px}
+  .groupLabel{margin:18px 0 8px;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:rgb(var(--accent2-rgb));text-align:left}
   .seg{display:flex;gap:8px}
-  .seg button{flex:1;min-height:52px;border-radius:14px;cursor:pointer;padding:8px 4px;
-    border:1px solid rgba(243,233,210,.25);background:rgba(255,244,214,.05);color:#f3e9d2;
-    font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.06em}
-  .seg button small{display:block;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,233,210,.55)}
-  .seg button.on{background:rgba(255,196,96,.20);border-color:#ffcf87;color:#ffe9bd}
-  .seg button.on small{color:rgba(255,226,174,.8)}
+  .seg button{flex:1;min-height:52px;border-radius:var(--btn-radius);cursor:pointer;padding:8px 4px;
+    border:1px solid rgba(var(--ink-rgb),.25);background:rgba(var(--panel-rgb),.05);color:rgb(var(--ink-rgb));
+    font:600 18px var(--font-ui);letter-spacing:.06em}
+  .seg button small{display:block;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(var(--ink-rgb),.55)}
+  .seg button.on{background:rgba(var(--accent-rgb),.20);border-color:rgb(var(--accent2-rgb));color:var(--heading)}
+  .seg button.on small{color:rgba(var(--msg-rgb),.8)}
   #diffRow{display:none}
   #diffRow.show{display:block}
   .primary{width:100%;min-height:56px;margin-top:22px;border:none;border-radius:999px;cursor:pointer;
-    background:linear-gradient(180deg,#ffc964,#e09a2e);color:#2a1a04;
-    font:700 21px "Barlow Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;
-    box-shadow:0 12px 28px rgba(224,154,46,.35)}
+    background:linear-gradient(180deg,var(--primary1),var(--primary2));color:var(--primary-ink);
+    font:700 21px var(--font-ui);letter-spacing:.16em;text-transform:uppercase;
+    box-shadow:0 12px 28px rgba(var(--primary2-rgb),.35)}
   .primary:active{transform:translateY(1px)}
   .ghost{width:100%;min-height:48px;margin-top:10px;border-radius:999px;cursor:pointer;
-    border:1px solid rgba(243,233,210,.35);background:transparent;color:#f3e9d2;
-    font:600 17px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase}
-  .howto{margin:18px 0 0;font-size:15.5px;line-height:1.45;color:rgba(243,233,210,.72);text-align:left}
-  .howto b{color:#ffe2ae;font-weight:600}
-  .foot{margin:14px 0 0;font-size:13px;letter-spacing:.1em;color:rgba(243,233,210,.42)}
+    border:1px solid rgba(var(--ink-rgb),.35);background:transparent;color:rgb(var(--ink-rgb));
+    font:600 17px var(--font-ui);letter-spacing:.14em;text-transform:uppercase}
+  .howto{margin:18px 0 0;font-size:15.5px;line-height:1.45;color:rgba(var(--ink-rgb),.72);text-align:left}
+  .howto b{color:var(--msg-ink);font-weight:600}
+  .foot{margin:14px 0 0;font-size:13px;letter-spacing:.1em;color:rgba(var(--ink-rgb),.42)}
   /* ---------- online panel ---------- */
   #oppSeg button{font-size:16.5px}
   #onlinePanel{display:none;text-align:center}
-  .onlineNote{margin:8px 0 0;font-size:14.5px;line-height:1.4;color:rgba(243,233,210,.66)}
+  .onlineNote{margin:8px 0 0;font-size:14.5px;line-height:1.4;color:rgba(var(--ink-rgb),.66)}
   #hostBtn{margin-top:14px}
-  .codeLabel{margin:16px 0 2px;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#ffcf87}
-  #joinCode{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:46px;line-height:1.1;
-    letter-spacing:.32em;text-indent:.32em;color:#ffe9bd}
+  .codeLabel{margin:16px 0 2px;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:rgb(var(--accent2-rgb))}
+  #joinCode{font-family:var(--font-display);font-weight:800;font-size:46px;line-height:1.1;
+    letter-spacing:.32em;text-indent:.32em;color:var(--heading)}
   #inviteLink{width:100%;min-height:44px;margin-top:10px;padding:8px 12px;border-radius:12px;text-align:center;
-    border:1px solid rgba(243,233,210,.3);background:rgba(0,0,0,.35);color:#ffe2ae;
-    font:500 14px "Barlow Condensed",sans-serif;letter-spacing:.04em}
+    border:1px solid rgba(var(--ink-rgb),.3);background:var(--input-bg);color:var(--msg-ink);
+    font:500 14px var(--font-ui);letter-spacing:.04em}
   .btnRow{display:flex;gap:8px;margin-top:8px}
   .btnRow button{flex:1;min-height:46px;border-radius:999px;cursor:pointer;
-    border:1px solid rgba(255,207,135,.55);background:rgba(255,196,96,.12);color:#ffe2ae;
-    font:600 16px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
-  .btnRow button:active{background:rgba(255,196,96,.28)}
+    border:1px solid rgba(var(--accent2-rgb),.55);background:rgba(var(--accent-rgb),.12);color:var(--msg-ink);
+    font:600 16px var(--font-ui);letter-spacing:.1em;text-transform:uppercase}
+  .btnRow button:active{background:rgba(var(--accent-rgb),.28)}
   .joinRow{display:flex;gap:8px;margin-top:16px}
   #codeInput{flex:1;min-width:0;min-height:54px;padding:8px 12px;border-radius:14px;text-align:center;
-    border:1px solid rgba(243,233,210,.35);background:rgba(0,0,0,.35);color:#ffe9bd;
-    font:700 24px "Barlow Condensed",sans-serif;letter-spacing:.34em;text-transform:uppercase}
-  #codeInput::placeholder{color:rgba(243,233,210,.35)}
+    border:1px solid rgba(var(--ink-rgb),.35);background:var(--input-bg);color:var(--heading);
+    font:700 24px var(--font-ui);letter-spacing:.34em;text-transform:uppercase}
+  #codeInput::placeholder{color:rgba(var(--ink-rgb),.35)}
   #joinBtn{flex:0 0 108px;min-height:54px;border:none;border-radius:14px;cursor:pointer;
-    background:linear-gradient(180deg,#ffc964,#e09a2e);color:#2a1a04;
-    font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase}
-  #netStatus{min-height:24px;margin:12px 0 0;font-size:16px;letter-spacing:.05em;color:#ffcf87}
-  #connStatus{margin:10px 0 0;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:rgba(243,233,210,.75)}
+    background:linear-gradient(180deg,var(--primary1),var(--primary2));color:var(--primary-ink);
+    font:700 20px var(--font-ui);letter-spacing:.12em;text-transform:uppercase}
+  #netStatus{min-height:24px;margin:12px 0 0;font-size:16px;letter-spacing:.05em;color:rgb(var(--accent2-rgb))}
+  #connStatus{margin:10px 0 0;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:rgba(var(--ink-rgb),.75)}
   .btnRow{flex-wrap:wrap}
   .btnRow button{flex:1 1 44%}
   /* ---------- spectator / projector ---------- */
   #specBar{display:none;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 2px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #specBar button{min-height:48px;padding:8px 18px;border-radius:999px;cursor:pointer;
-    border:1px solid rgba(255,207,135,.6);background:rgba(255,196,96,.14);color:#ffe2ae;
-    font:600 17px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
-  #specStatus{flex:1;font-size:18px;letter-spacing:.08em;text-transform:uppercase;color:#ffcf87}
-  #specRotate{display:none;font-size:15px;color:rgba(243,233,210,.6)}
+    border:1px solid rgba(var(--accent2-rgb),.6);background:rgba(var(--accent-rgb),.14);color:var(--msg-ink);
+    font:600 17px var(--font-ui);letter-spacing:.1em;text-transform:uppercase}
+  #specStatus{flex:1;font-size:18px;letter-spacing:.08em;text-transform:uppercase;color:rgb(var(--accent2-rgb))}
+  #specRotate{display:none;font-size:15px;color:rgba(var(--ink-rgb),.6)}
   @media (orientation:portrait){ body.spectator #specRotate{display:block} }
   body.spectator #app{max-width:none;padding-left:14px;padding-right:14px}
   body.spectator #controls,body.spectator #menuBtn{display:none}
@@ -169,20 +231,20 @@
   /* ---------- pocket dopamine cam ---------- */
   #dopamineCam{position:fixed;z-index:15;right:10px;top:118px;width:min(47vw,212px);
     border-radius:18px;overflow:hidden;pointer-events:none;opacity:0;
-    border:1.5px solid rgba(255,207,135,.85);background:#07130f;
-    box-shadow:0 18px 44px rgba(0,0,0,.68),0 0 34px rgba(255,180,80,.22);
+    border:1.5px solid rgba(var(--accent2-rgb),.85);background:var(--cam-bg);
+    box-shadow:0 18px 44px rgba(0,0,0,.68),0 0 34px rgba(var(--accent-rgb),.22);
     transform:translateY(-10px) scale(.95);transition:transform .18s ease-out}
   #dopamineCam.show{transform:translateY(0) scale(1)}
   #dopamineCam.show.pulse{transform:translateY(0) scale(1.028)}
   #dopamineCam.scratch{border-color:rgba(230,110,90,.9);box-shadow:0 18px 44px rgba(0,0,0,.68),0 0 26px rgba(200,60,40,.22)}
-  #dopamineCam.win{border-color:#ffe2ae;box-shadow:0 20px 52px rgba(0,0,0,.72),0 0 54px rgba(255,196,96,.45)}
+  #dopamineCam.win{border-color:var(--msg-ink);box-shadow:0 20px 52px rgba(0,0,0,.72),0 0 54px rgba(var(--accent-rgb),.45)}
   #camCanvas{display:block;width:100%;aspect-ratio:4/3}
   #camLabel{position:absolute;left:10px;top:8px;font-size:11px;font-weight:600;letter-spacing:.24em;
-    text-transform:uppercase;color:rgba(255,226,174,.92);text-shadow:0 1px 5px rgba(0,0,0,.9)}
+    text-transform:uppercase;color:var(--cam-ink);text-shadow:0 1px 5px rgba(0,0,0,.9)}
   #dopamineCam.scratch #camLabel{color:#ffb3a3}
   #camBanner{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:7px;
-    padding:16px 10px 8px;font-size:16.5px;font-weight:600;letter-spacing:.05em;color:#ffe9bd;
-    background:linear-gradient(180deg,rgba(0,0,0,0),rgba(2,6,5,.88) 55%);
+    padding:16px 10px 8px;font-size:16.5px;font-weight:600;letter-spacing:.05em;color:var(--heading);
+    background:linear-gradient(180deg,rgba(0,0,0,0),var(--cam-fade) 55%);
     text-shadow:0 1px 5px rgba(0,0,0,.95);transform-origin:50% 100%;transition:transform .14s ease-out}
   #camBanner.pop{transform:scale(1.07)}
   #dopamineCam.scratch #camBanner{color:#ffc4b8}
@@ -200,24 +262,47 @@
   }
   /* ---------- lobby / queue ---------- */
   #queueBar{display:none;text-align:center;font-size:15.5px;letter-spacing:.06em;
-    color:rgba(243,233,210,.82);padding:1px 4px 3px}
-  #queueBar b{color:#ffcf87;font-weight:600}
+    color:rgba(var(--ink-rgb),.82);padding:1px 4px 3px}
+  #queueBar b{color:rgb(var(--accent2-rgb));font-weight:600}
   body.spectator #queueBar{font-size:22px}
   #nameInput{width:100%;min-height:48px;margin-top:10px;padding:8px 12px;border-radius:12px;text-align:center;
-    border:1px solid rgba(243,233,210,.35);background:rgba(0,0,0,.35);color:#ffe9bd;
-    font:600 19px "Barlow Condensed",sans-serif;letter-spacing:.06em}
-  #nameInput::placeholder{color:rgba(243,233,210,.35)}
+    border:1px solid rgba(var(--ink-rgb),.35);background:var(--input-bg);color:var(--heading);
+    font:600 19px var(--font-ui);letter-spacing:.06em}
+  #nameInput::placeholder{color:rgba(var(--ink-rgb),.35)}
   #rosterList{margin:12px 0 0;text-align:left}
   #rosterList .rrow{display:flex;align-items:center;gap:8px;padding:7px 10px;margin-top:6px;border-radius:10px;
-    background:rgba(255,244,214,.05);border:1px solid rgba(243,233,210,.14);font-size:17px}
-  #rosterList .rrow .badge{margin-left:auto;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#ffcf87}
-  #rosterList .rempty{font-size:15px;color:rgba(243,233,210,.55);text-align:center;padding:6px 0}
-  #lobbySettings{margin:10px 0 0;font-size:14.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(243,233,210,.65)}
+    background:rgba(var(--panel-rgb),.05);border:1px solid rgba(var(--ink-rgb),.14);font-size:17px}
+  #rosterList .rrow .badge{margin-left:auto;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgb(var(--accent2-rgb))}
+  #rosterList .rempty{font-size:15px;color:rgba(var(--ink-rgb),.55);text-align:center;padding:6px 0}
+  #lobbySettings{margin:10px 0 0;font-size:14.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(var(--ink-rgb),.65)}
   #hostControls{display:none;margin-top:12px}
-  #hostControls .btnRow button.on{background:rgba(255,196,96,.32);border-color:#ffcf87;color:#ffe9bd}
+  #hostControls .btnRow button.on{background:rgba(var(--accent-rgb),.32);border-color:rgb(var(--accent2-rgb));color:var(--heading)}
   #hostControls .btnRow button:disabled{opacity:.4}
   #startMatchBtn{margin-top:10px}
   #startMatchBtn:disabled{opacity:.45}
+  /* ---------- theme picker ---------- */
+  #themeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  #themeGrid button{min-height:66px;border-radius:var(--btn-radius);cursor:pointer;padding:8px 4px 7px;
+    border:1px solid rgba(var(--ink-rgb),.25);background:rgba(var(--panel-rgb),.05);color:rgb(var(--ink-rgb));
+    font:600 16px var(--font-ui);letter-spacing:.04em;line-height:1.12}
+  #themeGrid button small{display:block;margin-top:1px;font-size:11px;font-weight:500;
+    letter-spacing:.08em;text-transform:uppercase;color:rgba(var(--ink-rgb),.55)}
+  #themeGrid button.on{background:rgba(var(--accent-rgb),.20);border-color:rgb(var(--accent2-rgb));color:var(--heading)}
+  #themeGrid button.on small{color:rgba(var(--msg-rgb),.85)}
+  #themeGrid .sw{display:block;width:30px;height:30px;margin:0 auto 5px;border-radius:50%;
+    background:radial-gradient(circle at 38% 34%,var(--sw-felt) 0 46%,var(--sw-rail) 47% 78%,var(--sw-accent) 79% 100%);
+    box-shadow:0 2px 7px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.18)}
+  /* theme type tweaks: keep codes and controls legible in display faces */
+  #joinCode{font-family:var(--font-ui);font-weight:700}
+  html[data-theme="vice"] .player .name{font-size:19px}
+  html[data-theme="vice"] .card h2{font-size:38px}
+  html[data-theme="pirate"] .player .name{font-size:17px;letter-spacing:.04em}
+  html[data-theme="vessel"] #aimHint{font-size:11px;letter-spacing:.05em}
+  html[data-theme="vessel"] .seg button{font-size:15px}
+  html[data-theme="vessel"] #themeGrid button{font-size:13px}
+  html[data-theme="vessel"] .card .sub{letter-spacing:.3em}
+  html[data-theme="plain"] .card h1{letter-spacing:-.02em}
+  html[data-theme="plain"] .card h1 em{font-style:normal}
   @media (max-height:640px){ .card h1{font-size:34px} #msg{min-height:24px;font-size:15px} }
 </style>
 </head>
@@ -259,6 +344,7 @@
   <div id="specBar">
     <span id="specStatus">Spectator</span>
     <span id="specRotate">Rotate device for the full table</span>
+    <button id="specThemeBtn">Theme: Velvet</button>
     <button id="specCamBtn">Pocket cam: On</button>
     <button id="fsBtn">Fullscreen</button>
     <button id="specLeaveBtn">Leave</button>
@@ -274,7 +360,7 @@
 <div id="overlay">
   <div class="card" id="menuCard">
     <h1>Velvet <em>Rail</em></h1>
-    <p class="sub">Pool after dark</p>
+    <p class="sub" id="cardSub">Pool after dark</p>
     <div id="menuBody">
       <div class="groupLabel">Game</div>
       <div class="seg" id="modeSeg">
@@ -336,6 +422,15 @@
           <button data-diff="hard">Hard</button>
         </div>
       </div>
+      <div class="groupLabel">Table theme</div>
+      <div id="themeGrid" role="radiogroup" aria-label="Table theme">
+        <button data-theme="velvet" role="radio" aria-checked="true"><span class="sw" style="--sw-felt:#0b5a44;--sw-rail:#4c2a15;--sw-accent:#ffcf87"></span>Velvet<small>After dark</small></button>
+        <button data-theme="pirate" role="radio" aria-checked="false"><span class="sw" style="--sw-felt:#d9bd8a;--sw-rail:#4a2c12;--sw-accent:#b03a2a"></span>Pirate<small>Treasure chart</small></button>
+        <button data-theme="vice" role="radio" aria-checked="false"><span class="sw" style="--sw-felt:#3b1163;--sw-rail:#150830;--sw-accent:#ff2d95"></span>Vice Sunset<small>Neon palms</small></button>
+        <button data-theme="vessel" role="radio" aria-checked="false"><span class="sw" style="--sw-felt:#0a2c4c;--sw-rail:#061a30;--sw-accent:#00c8ff"></span>Vessel Ops<small>Blueprint</small></button>
+        <button data-theme="kualoa" role="radio" aria-checked="false"><span class="sw" style="--sw-felt:#0e6b5c;--sw-rail:#2e2a26;--sw-accent:#e8b86a"></span>Kualoa<small>Teal &amp; sand</small></button>
+        <button data-theme="plain" role="radio" aria-checked="false"><span class="sw" style="--sw-felt:#3f6b57;--sw-rail:#33393f;--sw-accent:#e8eaec"></span>Plain<small>Minimal</small></button>
+      </div>
       <button class="ghost" id="camToggleBtn">Pocket cam: On</button>
       <button class="primary" id="startBtn">Break ’em</button>
       <button class="ghost" id="resumeBtn" style="display:none">Back to game</button>
@@ -344,7 +439,7 @@
         Scratch or foul and your opponent gets ball in hand — drag it anywhere, then tap <b>Set ball</b>.
         For <b>Online</b>, one of you hosts and shares the join code or link; the other joins from any device.
         Sinking a ball triggers the <b>pocket cam</b> — a slow-motion close-up replay of the drop,
-        biggest on the projector screen. Toggle it above.</p>
+        biggest on the projector screen. Toggle it above. <b>Table themes</b> — Velvet, Pirate, Vice Sunset, Vessel Ops, Kualoa, Plain — apply instantly, even mid-game, and stay picked on this device.</p>
       <p class="foot">One self-contained file — drop it on GitHub Pages as index.html.</p>
     </div>
     <div id="resultBody" style="display:none">
@@ -369,6 +464,92 @@ var POCKETS = [
 ];
 var COLORS = {1:"#f7c948",2:"#2456c8",3:"#d63a2a",4:"#6b2fa0",5:"#ef7d1a",6:"#1e7d46",7:"#8a3324",8:"#17181c",
               9:"#f7c948",10:"#2456c8",11:"#d63a2a",12:"#6b2fa0",13:"#ef7d1a",14:"#1e7d46",15:"#8a3324"};
+
+/* ---------------- table themes ----------------
+   Cosmetic only: felt/rails/pockets/UI/pocket-cam. Ball colors stay
+   standard for readability; switching never touches game state. */
+var THEME_ORDER = ["velvet","pirate","vice","vessel","kualoa","plain"];
+var THEMES = {
+  velvet:{label:"Velvet", sub:"Pool after dark", meta:"#060b0a", decor:"velvet",
+    felt:["#12755a","#0b5a44","#063d2e"], rail:["#6d4125","#4c2a15","#5f371d"], cushion:"#2c1a0c",
+    railEdge:"rgba(255,210,140,.35)", diamond:"#e8dcc0", pocketEdge:"#241407", pocketRim:"rgba(212,175,105,.75)",
+    line:"rgba(255,255,255,.13)", spot:"rgba(255,255,255,.35)", glow:"rgba(255,205,120,.16)",
+    speckleL:"rgba(255,255,255,.05)", speckleD:"rgba(0,0,0,.10)",
+    aim:"rgba(255,240,200,.85)", aimGhost:"rgba(255,240,200,.7)", aimTarget:"rgba(255,207,135,.95)",
+    aimCue:"rgba(255,255,255,.45)", cue:["#e8c890","#b07c3f","#3a2412"], cueTip:"#7fb3d5",
+    cueBall:"#f7f2e4", spinDot:"#c0392b", ballRing:"rgba(255,207,135,.85)",
+    camBg:"#07130f", streak:"rgba(255,214,140,.38)", burst:["rgba(255,242,204,","rgba(255,196,96,"],
+    bihOk:"rgba(255,207,135,.9)"},
+  pirate:{label:"Pirate", sub:"Pool on the high seas", meta:"#d6b982", decor:"pirate",
+    felt:["#e3c893","#d3b57e","#b98f56"], rail:["#6b4423","#4a2c12","#5c3a1a"], cushion:"#33200e",
+    railEdge:"rgba(255,224,160,.45)", diamond:"#d9a441", pocketEdge:"#2a1806", pocketRim:"rgba(146,64,32,.85)",
+    line:"rgba(92,58,24,.35)", spot:"rgba(92,58,24,.55)", glow:"rgba(255,240,200,.20)",
+    speckleL:"rgba(255,250,230,.16)", speckleD:"rgba(92,58,24,.14)",
+    aim:"rgba(70,40,12,.85)", aimGhost:"rgba(70,40,12,.65)", aimTarget:"rgba(146,64,32,.95)",
+    aimCue:"rgba(70,40,12,.45)", cue:["#c9a15e","#8a5a28","#33200e"], cueTip:"#b03a2a",
+    cueBall:"#f3e5c3", spinDot:"#b03a2a", ballRing:"rgba(217,164,65,.95)",
+    camBg:"#2a1a08", streak:"rgba(255,224,160,.45)", burst:["rgba(255,240,200,","rgba(217,164,65,"],
+    bihOk:"rgba(122,74,18,.95)"},
+  vice:{label:"Vice Sunset", sub:"Pool at sunset", meta:"#12062a", decor:"vice",
+    felt:["#4a1678","#34105c","#1d0838"], rail:["#2c1154","#180838","#24104a"], cushion:"#0e0424",
+    railEdge:"rgba(255,45,149,.75)", diamond:"#00e5ff", pocketEdge:"#1a0530", pocketRim:"rgba(255,45,149,.9)",
+    line:"rgba(0,229,255,.30)", spot:"rgba(255,120,200,.65)", glow:"rgba(255,45,149,.18)",
+    speckleL:"rgba(255,180,230,.07)", speckleD:"rgba(0,0,0,.16)",
+    aim:"rgba(125,243,255,.9)", aimGhost:"rgba(125,243,255,.7)", aimTarget:"rgba(255,45,149,.95)",
+    aimCue:"rgba(255,255,255,.5)", cue:["#ffd6ec","#ff2d95","#3b1163"], cueTip:"#00e5ff",
+    cueBall:"#fff5fb", spinDot:"#ff2d95", ballRing:"rgba(0,229,255,.9)",
+    camBg:"#14062e", streak:"rgba(0,229,255,.45)", burst:["rgba(255,214,236,","rgba(255,45,149,"],
+    bihOk:"rgba(0,229,255,.95)"},
+  vessel:{label:"Vessel Ops", sub:"Pool on watch", meta:"#031426", decor:"vessel",
+    felt:["#0d3460","#0a2c4c","#061e38"], rail:["#0a2c4c","#061a30","#082540"], cushion:"#04101f",
+    railEdge:"rgba(0,200,255,.55)", diamond:"#5eead4", pocketEdge:"#04101f", pocketRim:"rgba(0,200,255,.85)",
+    line:"rgba(0,200,255,.28)", spot:"rgba(94,234,212,.7)", glow:"rgba(0,200,255,.13)",
+    speckleL:"rgba(160,225,255,.05)", speckleD:"rgba(0,0,0,.14)",
+    aim:"rgba(155,231,255,.9)", aimGhost:"rgba(155,231,255,.65)", aimTarget:"rgba(94,234,212,.95)",
+    aimCue:"rgba(205,235,255,.45)", cue:["#c9e6f5","#5b84a3","#10283e"], cueTip:"#00c8ff",
+    cueBall:"#eef8ff", spinDot:"#00a8d8", ballRing:"rgba(0,200,255,.9)",
+    camBg:"#031426", streak:"rgba(0,200,255,.45)", burst:["rgba(220,248,255,","rgba(0,200,255,"],
+    bihOk:"rgba(94,234,212,.95)"},
+  kualoa:{label:"Kualoa", sub:"Pool by the bay", meta:"#06231f", decor:"kualoa",
+    felt:["#12806c","#0e6b5c","#07453c"], rail:["#4a4238","#2e2a26","#3d362e"], cushion:"#1c1a16",
+    railEdge:"rgba(232,184,106,.45)", diamond:"#e8d9ae", pocketEdge:"#141210", pocketRim:"rgba(232,184,106,.8)",
+    line:"rgba(255,240,210,.18)", spot:"rgba(255,240,210,.45)", glow:"rgba(255,214,150,.15)",
+    speckleL:"rgba(255,244,214,.06)", speckleD:"rgba(0,0,0,.12)",
+    aim:"rgba(255,244,214,.88)", aimGhost:"rgba(255,244,214,.7)", aimTarget:"rgba(94,209,188,.95)",
+    aimCue:"rgba(255,255,255,.45)", cue:["#d8b078","#9a6a34","#33220e"], cueTip:"#2a9d8f",
+    cueBall:"#f7f3e2", spinDot:"#c0392b", ballRing:"rgba(232,184,106,.9)",
+    camBg:"#06231f", streak:"rgba(160,240,220,.42)", burst:["rgba(255,242,204,","rgba(94,209,188,"],
+    bihOk:"rgba(232,184,106,.95)"},
+  plain:{label:"Plain", sub:"Pool", meta:"#eceef0", decor:"plain",
+    felt:["#4a7a63","#3f6b57","#335747"], rail:["#454d54","#33393f","#3d444b"], cushion:"#262c31",
+    railEdge:"rgba(255,255,255,.30)", diamond:"#e8eaec", pocketEdge:"#1a1e22", pocketRim:"rgba(232,234,236,.7)",
+    line:"rgba(255,255,255,.16)", spot:"rgba(255,255,255,.4)", glow:"rgba(255,255,255,.08)",
+    speckleL:"rgba(255,255,255,.04)", speckleD:"rgba(0,0,0,.08)",
+    aim:"rgba(255,255,255,.9)", aimGhost:"rgba(255,255,255,.7)", aimTarget:"rgba(255,214,120,.95)",
+    aimCue:"rgba(255,255,255,.45)", cue:["#d8c49a","#a3804f","#33393f"], cueTip:"#5b84a3",
+    cueBall:"#ffffff", spinDot:"#c0392b", ballRing:"rgba(255,255,255,.85)",
+    camBg:"#20262b", streak:"rgba(255,255,255,.4)", burst:["rgba(255,255,255,","rgba(255,214,120,"],
+    bihOk:"rgba(255,255,255,.95)"}
+};
+var currentTheme = "velvet", THEME = THEMES.velvet;
+function applyTheme(id, persist){
+  if (!THEMES[id]) id = "velvet";
+  currentTheme = id; THEME = THEMES[id];
+  document.documentElement.dataset.theme = id;
+  document.body.dataset.theme = id;
+  var sub = document.getElementById("cardSub");
+  if (sub) sub.textContent = THEME.sub;
+  var meta = document.getElementById("themeColorMeta");
+  if (meta) meta.setAttribute("content", THEME.meta);
+  document.querySelectorAll("#themeGrid button").forEach(function(b){
+    var on = b.getAttribute("data-theme") === id;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-checked", on ? "true" : "false");
+  });
+  var specBtn = document.getElementById("specThemeBtn");
+  if (specBtn) specBtn.textContent = "Theme: " + THEME.label;
+  if (persist){ try{ localStorage.setItem("velvetRailTheme", id); }catch(e){} }
+}
 
 var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 var stage = document.getElementById("stage");
@@ -803,7 +984,7 @@ function startPocketCam(ev){
     ev.scratch ? "Scratch" : ev.win ? "Winner" : "Pocket cam";
   document.getElementById("camText").textContent = camBannerText(ev);
   var dot = document.getElementById("camDot");
-  if (ev.n === 0){ dot.style.background = "#f7f2e4"; dot.textContent = ""; }
+  if (ev.n === 0){ dot.style.background = THEME.cueBall; dot.textContent = ""; }
   else {
     var c = COLORS[ev.n];
     dot.style.background = ev.n > 8
@@ -906,22 +1087,23 @@ function drawPocketCam(now){
   }
   var c = camCtx, pk = ev.pocket;
   c.setTransform(1, 0, 0, 1, 0, 0);
-  c.fillStyle = "#07130f"; c.fillRect(0, 0, cw, ch);
+  c.fillStyle = THEME.camBg; c.fillRect(0, 0, cw, ch);
   var scaleF = cw / ev.viewW;
   var cx = Math.max(cw * 0.34, Math.min(cw * 0.66, cw / 2 + ev.u.x * cw * 0.11));
   var cy = Math.max(ch * 0.34, Math.min(ch * 0.60, ch / 2 + ev.u.y * ch * 0.11));
   c.save();
   c.translate(cx, cy); c.scale(scaleF, scaleF); c.translate(-pk.x, -pk.y);
-  // zoomed table: wood, cushion, cloth
-  c.fillStyle = "#4c2a15"; c.fillRect(-RAIL, -RAIL, TW, TH);
-  c.fillStyle = "#2c1a0c"; roundRectOn(c, -9, -9, W + 18, H + 18, 16); c.fill();
+  // zoomed table: wood, cushion, cloth (same theme as the main table)
+  c.fillStyle = THEME.rail[1]; c.fillRect(-RAIL, -RAIL, TW, TH);
+  c.fillStyle = THEME.cushion; roundRectOn(c, -9, -9, W + 18, H + 18, 16); c.fill();
   var felt = c.createRadialGradient(pk.x, pk.y, 10, pk.x, pk.y, ev.viewW * 0.75);
-  felt.addColorStop(0, "#147a5e"); felt.addColorStop(0.6, "#0b5a44"); felt.addColorStop(1, "#063d2e");
+  felt.addColorStop(0, THEME.felt[0]); felt.addColorStop(0.6, THEME.felt[1]); felt.addColorStop(1, THEME.felt[2]);
   c.fillStyle = felt; roundRectOn(c, 0, 0, W, H, 10); c.fill();
-  c.strokeStyle = "rgba(255,255,255,.13)"; c.lineWidth = 1.4;
+  c.save(); roundRectOn(c, 0, 0, W, H, 10); c.clip(); drawClothDecor(c); c.restore();
+  c.strokeStyle = THEME.line; c.lineWidth = 1.4;
   c.beginPath(); c.moveTo(0, H * 0.72); c.lineTo(W, H * 0.72); c.stroke();
   var lamp = c.createRadialGradient(pk.x, pk.y, 4, pk.x, pk.y, ev.viewW * 0.55);
-  lamp.addColorStop(0, "rgba(255,205,120,.20)"); lamp.addColorStop(1, "rgba(255,205,120,0)");
+  lamp.addColorStop(0, THEME.glow); lamp.addColorStop(1, "rgba(0,0,0,0)");
   c.fillStyle = lamp; c.fillRect(pk.x - ev.viewW, pk.y - ev.viewW, ev.viewW * 2, ev.viewW * 2);
   // where in the replay are we?
   var rt, fallP = 0, ballPos, ballR = BR, ballDark = 0, ballAlpha = 1;
@@ -957,11 +1139,11 @@ function drawPocketCam(now){
   });
   // the hole
   var hole = c.createRadialGradient(pk.x, pk.y, 2, pk.x, pk.y, pk.r);
-  hole.addColorStop(0, "#000"); hole.addColorStop(0.78, "#050505"); hole.addColorStop(1, "#2a1808");
+  hole.addColorStop(0, "#000"); hole.addColorStop(0.78, "#050505"); hole.addColorStop(1, THEME.pocketEdge);
   c.beginPath(); c.arc(pk.x, pk.y, pk.r, 0, 7); c.fillStyle = hole; c.fill();
   // motion streak + ghosts on the approach
   if (!camReduced && e < ev.approachDur){
-    c.strokeStyle = ev.scratch ? "rgba(255,180,160,.30)" : "rgba(255,214,140,.38)";
+    c.strokeStyle = ev.scratch ? "rgba(255,180,160,.30)" : THEME.streak;
     c.lineWidth = 3.4; c.lineCap = "round";
     c.beginPath();
     var started = false;
@@ -988,7 +1170,7 @@ function drawPocketCam(now){
   // rim: brass ring, lip flash where it caught the edge, thunk ripple
   var rimFlash = camReduced ? 0 : Math.sin(Math.min(1, fallP) * Math.PI);
   c.beginPath(); c.arc(pk.x, pk.y, pk.r, 0, 7);
-  c.strokeStyle = ev.scratch ? "rgba(230,140,115,.85)" : "rgba(232,196,120,.95)";
+  c.strokeStyle = ev.scratch ? "rgba(230,140,115,.85)" : THEME.pocketRim;
   c.lineWidth = 2.4 + rimFlash * 1.6; c.stroke();
   if (rimFlash > 0.05 && Math.abs(ev.lateral) > 3.5){
     var la = Math.atan2(ev.capture.y - pk.y, ev.capture.x - pk.x);
@@ -1004,7 +1186,7 @@ function drawPocketCam(now){
       c.beginPath(); c.arc(pk.x, pk.y, pk.r + 4 + a2 * 74, 0, 7);
       c.strokeStyle = ev.scratch
         ? "rgba(230,120,95," + (0.4 * (1 - a2 / 0.6)) + ")"
-        : "rgba(255,207,135," + ((ri ? 0.35 : 0.6) * (1 - a2 / 0.6)) + ")";
+        : THEME.burst[1] + ((ri ? 0.35 : 0.6) * (1 - a2 / 0.6)) + ")";
       c.lineWidth = 2.6; c.stroke();
     });
   }
@@ -1022,7 +1204,7 @@ function drawPocketCam(now){
       var py2 = pk.y + Math.sin(ang) * spd * bAge + 68 * bAge * bAge;
       c.beginPath();
       c.arc(px2, py2, 1.1 + camRand(seed + 3) * 1.7, 0, 7);
-      c.fillStyle = (i % 3 === 0 ? "rgba(255,242,204," : "rgba(255,196,96,") +
+      c.fillStyle = (i % 3 === 0 ? THEME.burst[0] : THEME.burst[1]) +
                     (0.9 * (1 - bAge / life)) + ")";
       c.fill();
     }
@@ -1343,51 +1525,233 @@ function distToSegment(px, py, x1, y1, x2, y2){
 /* ---------------- rendering ---------------- */
 var speckles = [];
 for (var si = 0; si < 700; si++) speckles.push([Math.random()*W, Math.random()*H, Math.random()]);
+/* cloth decoration per theme, drawn in table coordinates under the balls;
+   kept faint so aim lines and ball colors stay readable */
+function drawClothDecor(c){
+  var d = THEME.decor, i, x, y;
+  c.save();
+  if (d === "pirate"){
+    c.strokeStyle = "rgba(92,58,24,.20)"; c.lineWidth = 1.6;
+    for (i = 1; i <= 4; i++){           // chart contour rings
+      c.beginPath();
+      c.ellipse(W*0.30, H*0.30, 34*i, 52*i, 0.35, 0, 7); c.stroke();
+      c.beginPath();
+      c.ellipse(W*0.76, H*0.74, 30*i, 46*i, -0.3, 0, 7); c.stroke();
+    }
+    c.strokeStyle = "rgba(146,64,32,.55)"; c.lineWidth = 2.4; c.setLineDash([8,7]);
+    c.beginPath();                        // dashed route to the X
+    c.moveTo(W*0.18, H*0.88);
+    c.bezierCurveTo(W*0.70, H*0.72, W*0.22, H*0.44, W*0.72, H*0.16);
+    c.stroke(); c.setLineDash([]);
+    c.strokeStyle = "rgba(146,64,32,.8)"; c.lineWidth = 5; c.lineCap = "round";
+    [[W*0.72,H*0.16],[W*0.20,H*0.62]].forEach(function(p){
+      c.beginPath();
+      c.moveTo(p[0]-11, p[1]-11); c.lineTo(p[0]+11, p[1]+11);
+      c.moveTo(p[0]+11, p[1]-11); c.lineTo(p[0]-11, p[1]+11);
+      c.stroke();
+    });
+    c.lineCap = "butt";
+    // compass rose, centre table
+    c.save(); c.translate(W/2, H/2);
+    c.strokeStyle = "rgba(92,58,24,.30)"; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(0, 0, 54, 0, 7); c.stroke();
+    c.beginPath(); c.arc(0, 0, 40, 0, 7); c.stroke();
+    c.fillStyle = "rgba(92,58,24,.30)";
+    for (i = 0; i < 8; i++){
+      c.save(); c.rotate(i * Math.PI / 4);
+      var len = i % 2 ? 34 : 52;
+      c.beginPath(); c.moveTo(0, -len); c.lineTo(6, 0); c.lineTo(-6, 0); c.closePath(); c.fill();
+      c.restore();
+    }
+    c.restore();
+  } else if (d === "vice"){
+    // striped sunset disc, centre table
+    var sun = c.createLinearGradient(0, H/2 - 96, 0, H/2 + 96);
+    sun.addColorStop(0, "rgba(255,190,60,.20)"); sun.addColorStop(0.55, "rgba(255,45,149,.18)");
+    sun.addColorStop(1, "rgba(123,47,247,.10)");
+    c.fillStyle = sun;
+    c.beginPath(); c.arc(W/2, H/2, 96, 0, 7); c.fill();
+    c.fillStyle = THEME.felt[1];
+    for (i = 0; i < 5; i++) c.fillRect(W/2 - 96, H/2 + 14 + i*17, 192, 3 + i*1.6);
+    // neon grid
+    c.lineWidth = 1.2;
+    for (y = 50; y < H; y += 50){
+      c.strokeStyle = "rgba(255,45,149,.13)";
+      c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+    }
+    for (x = 50; x < W; x += 50){
+      c.strokeStyle = "rgba(0,229,255,.09)";
+      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke();
+    }
+    drawPalm(c, 26, 118, 1, 1); drawPalm(c, W - 26, 118, -1, 1);
+    drawPalm(c, 26, H - 118, 1, -1); drawPalm(c, W - 26, H - 118, -1, -1);
+  } else if (d === "vessel"){
+    c.lineWidth = 1;
+    for (x = 40; x < W; x += 40){
+      c.strokeStyle = x % 200 === 0 ? "rgba(0,200,255,.20)" : "rgba(0,200,255,.09)";
+      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke();
+    }
+    for (y = 40; y < H; y += 40){
+      c.strokeStyle = y % 200 === 0 ? "rgba(0,200,255,.20)" : "rgba(0,200,255,.09)";
+      c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+    }
+    c.strokeStyle = "rgba(94,234,212,.28)"; c.lineWidth = 1.4;
+    [52, 96, 140].forEach(function(r){ c.beginPath(); c.arc(W/2, H/2, r, 0, 7); c.stroke(); });
+    c.beginPath(); c.moveTo(W/2, H/2 - 152); c.lineTo(W/2, H/2 + 152);
+    c.moveTo(W/2 - 152, H/2); c.lineTo(W/2 + 152, H/2); c.stroke();
+    for (i = 0; i < 36; i++){             // bearing ticks
+      var a = i * Math.PI / 18, r1 = i % 9 === 0 ? 128 : 136;
+      c.beginPath();
+      c.moveTo(W/2 + Math.cos(a)*r1, H/2 + Math.sin(a)*r1);
+      c.lineTo(W/2 + Math.cos(a)*140, H/2 + Math.sin(a)*140);
+      c.stroke();
+    }
+    c.fillStyle = "rgba(155,231,255,.55)";
+    c.font = "700 11px 'IBM Plex Mono',monospace"; c.textAlign = "left"; c.textBaseline = "alphabetic";
+    c.fillText("HDG 000", 14, 26); c.fillText("BRG 090", W - 78, 26);
+    c.fillText("RNG 140", 14, H - 14); c.fillText("FIX · CTR", W - 86, H - 14);
+  } else if (d === "kualoa"){
+    // Ko'olau ridge silhouettes along both ends
+    c.fillStyle = "rgba(4,40,32,.35)";
+    ridge(c, 0, 1); ridge(c, H, -1);
+    c.strokeStyle = "rgba(255,240,210,.14)"; c.lineWidth = 1.4;
+    for (i = 1; i <= 3; i++){
+      c.beginPath(); c.ellipse(W/2, H/2, 62*i, 92*i, 0, 0, 7); c.stroke();
+    }
+    drawHonu(c, W/2, H/2, 1);
+  } else if (d === "plain"){
+    c.strokeStyle = "rgba(255,255,255,.10)"; c.lineWidth = 1.4;
+    c.beginPath(); c.arc(W/2, H/2, 62, 0, 7); c.stroke();
+  }
+  c.restore();
+}
+function ridge(c, baseY, dir){
+  var pts = [[0,26],[42,64],[86,38],[128,84],[172,52],[214,96],[256,58],[300,88],[344,44],[400,70]];
+  c.beginPath(); c.moveTo(0, baseY);
+  pts.forEach(function(p){ c.lineTo(p[0], baseY + dir * p[1]); });
+  c.lineTo(W, baseY); c.closePath(); c.fill();
+}
+function drawHonu(c, x, y, s){
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.strokeStyle = "rgba(255,240,210,.22)"; c.lineWidth = 6; c.lineCap = "round";
+  c.beginPath(); c.ellipse(0, 0, 34, 44, 0, 0, 7); c.stroke();       // shell
+  c.beginPath(); c.moveTo(0, -44); c.lineTo(0, 44); c.stroke();      // spine
+  c.beginPath(); c.arc(0, -58, 10, 0, 7); c.stroke();                // head
+  c.beginPath();                                                      // flippers
+  c.moveTo(-30, -28); c.quadraticCurveTo(-62, -44, -70, -18);
+  c.moveTo(30, -28); c.quadraticCurveTo(62, -44, 70, -18);
+  c.moveTo(-26, 36); c.quadraticCurveTo(-48, 58, -34, 68);
+  c.moveTo(26, 36); c.quadraticCurveTo(48, 58, 34, 68);
+  c.stroke();
+  c.restore();
+}
+function drawPalm(c, x, y, fx, fy){
+  c.save(); c.translate(x, y); c.scale(fx, fy);
+  c.strokeStyle = "rgba(8,0,22,.42)"; c.lineCap = "round";
+  c.lineWidth = 7;
+  c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(10, -52, 26, -88); c.stroke();
+  c.lineWidth = 5;
+  for (var i = 0; i < 6; i++){
+    var a = -0.25 - i * 0.42;
+    c.beginPath(); c.moveTo(26, -88);
+    c.quadraticCurveTo(26 + Math.cos(a)*44, -88 + Math.sin(a)*30 - 16,
+                       26 + Math.cos(a)*72, -88 + Math.sin(a)*44 + 20);
+    c.stroke();
+  }
+  c.restore();
+}
+/* rail dressing per theme, in full-table coordinates */
+function drawRailDecor(){
+  var d = THEME.decor, i, t;
+  ctx.save();
+  if (d === "pirate"){                    // rope trim inside the wood
+    ctx.strokeStyle = "rgba(217,164,65,.65)"; ctx.lineWidth = 4.5; ctx.setLineDash([7,5]);
+    roundRect(RAIL - 3.5, RAIL - 3.5, W + 7, H + 7, 12); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(0,0,0,.22)"; ctx.lineWidth = 1.4;
+    for (i = 0; i < 9; i++){              // plank seams
+      t = (TH / 9) * i + 14;
+      ctx.beginPath(); ctx.moveTo(4, t); ctx.lineTo(RAIL - 6, t); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(TW - RAIL + 6, t); ctx.lineTo(TW - 4, t); ctx.stroke();
+    }
+  } else if (d === "vice"){               // neon tube lines
+    ctx.strokeStyle = "rgba(255,45,149,.85)"; ctx.lineWidth = 2.2;
+    roundRect(5, 5, TW - 10, TH - 10, 26); ctx.stroke();
+    ctx.strokeStyle = "rgba(0,229,255,.65)"; ctx.lineWidth = 1.6;
+    roundRect(RAIL - 4, RAIL - 4, W + 8, H + 8, 12); ctx.stroke();
+  } else if (d === "vessel"){             // rivets + tick marks
+    ctx.fillStyle = "rgba(94,234,212,.75)";
+    for (i = 0; i <= 10; i++){
+      t = 18 + (TW - 36) * i / 10;
+      ctx.beginPath(); ctx.arc(t, RAIL/2, 2.2, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(t, TH - RAIL/2, 2.2, 0, 7); ctx.fill();
+    }
+    for (i = 0; i <= 20; i++){
+      t = 18 + (TH - 36) * i / 20;
+      ctx.beginPath(); ctx.arc(RAIL/2, t, 2.2, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(TW - RAIL/2, t, 2.2, 0, 7); ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(0,200,255,.5)"; ctx.lineWidth = 1.4;
+    roundRect(RAIL - 4, RAIL - 4, W + 8, H + 8, 12); ctx.stroke();
+  } else if (d === "kualoa"){             // sand flecks on volcanic rail
+    ctx.fillStyle = "rgba(232,217,174,.5)";
+    speckles.forEach(function(sp, idx){
+      if (idx % 3) return;
+      var rx = (sp[0] / W) * TW, ry = idx % 2 ? 6 + sp[2]*16 : TH - 22 + sp[2]*16;
+      ctx.fillRect(rx, ry, 2, 2);
+      ctx.fillRect(idx % 2 ? 6 + sp[2]*16 : TW - 22 + sp[2]*16, (sp[1] / H) * TH, 2, 2);
+    });
+  }
+  ctx.restore();
+}
 function draw(){
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
   // wood rail
   var wood = ctx.createLinearGradient(0, 0, TW, TH);
-  wood.addColorStop(0, "#6d4125"); wood.addColorStop(0.5, "#4c2a15"); wood.addColorStop(1, "#5f371d");
+  wood.addColorStop(0, THEME.rail[0]); wood.addColorStop(0.5, THEME.rail[1]); wood.addColorStop(1, THEME.rail[2]);
   roundRect(0, 0, TW, TH, 30); ctx.fillStyle = wood; ctx.fill();
-  ctx.strokeStyle = "rgba(255,210,140,.35)"; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.strokeStyle = THEME.railEdge; ctx.lineWidth = 1.5; ctx.stroke();
+  drawRailDecor();
   roundRect(RAIL-9, RAIL-9, W+18, H+18, 16);
-  ctx.fillStyle = "#2c1a0c"; ctx.fill();
+  ctx.fillStyle = THEME.cushion; ctx.fill();
   // cloth
   ctx.save();
   ctx.translate(RAIL, RAIL);
   var felt = ctx.createRadialGradient(W/2, H*0.42, 60, W/2, H/2, H*0.72);
-  felt.addColorStop(0, "#12755a"); felt.addColorStop(0.55, "#0b5a44"); felt.addColorStop(1, "#063d2e");
+  felt.addColorStop(0, THEME.felt[0]); felt.addColorStop(0.55, THEME.felt[1]); felt.addColorStop(1, THEME.felt[2]);
   roundRect(0, 0, W, H, 10); ctx.fillStyle = felt; ctx.fill();
   ctx.clip();
-  ctx.fillStyle = "rgba(255,255,255,.05)";
+  drawClothDecor(ctx);
+  ctx.fillStyle = THEME.speckleL;
   speckles.forEach(function(s){ if (s[2] > 0.5) ctx.fillRect(s[0], s[1], 1.4, 1.4); });
-  ctx.fillStyle = "rgba(0,0,0,.10)";
+  ctx.fillStyle = THEME.speckleD;
   speckles.forEach(function(s){ if (s[2] <= 0.5) ctx.fillRect(s[0], s[1], 1.4, 1.4); });
   // lamp glow on cloth
   var glow = ctx.createRadialGradient(W/2, H*0.3, 20, W/2, H*0.3, 340);
-  glow.addColorStop(0, "rgba(255,205,120,.16)"); glow.addColorStop(1, "rgba(255,205,120,0)");
+  glow.addColorStop(0, THEME.glow); glow.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
   // head string + spots
-  ctx.strokeStyle = "rgba(255,255,255,.13)"; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = THEME.line; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(0, H*0.72); ctx.lineTo(W, H*0.72); ctx.stroke();
-  ctx.fillStyle = "rgba(255,255,255,.35)";
+  ctx.fillStyle = THEME.spot;
   [[W/2,H*0.25],[W/2,H*0.72]].forEach(function(p){ ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, 7); ctx.fill(); });
   ctx.restore();
   // rail diamonds
   ctx.save(); ctx.translate(RAIL, RAIL);
-  ctx.fillStyle = "#e8dcc0";
+  ctx.fillStyle = THEME.diamond;
   var i, t;
-  for (i = 1; i < 4; i++){ t = W * i / 4; diamond(t, -RAIL/2); diamond(t, H + RAIL/2); }
-  for (i = 1; i < 8; i++){ t = H * i / 8; if (i === 4) continue; diamond(-RAIL/2, t); diamond(W + RAIL/2, t); }
+  if (THEME.decor !== "vessel"){   // vessel rails already carry rivets
+    for (i = 1; i < 4; i++){ t = W * i / 4; diamond(t, -RAIL/2); diamond(t, H + RAIL/2); }
+    for (i = 1; i < 8; i++){ t = H * i / 8; if (i === 4) continue; diamond(-RAIL/2, t); diamond(W + RAIL/2, t); }
+  }
   ctx.restore();
   if (!G) return;
   ctx.save(); ctx.translate(RAIL, RAIL);
   // pockets
   POCKETS.forEach(function(pk){
     var g = ctx.createRadialGradient(pk.x, pk.y, 2, pk.x, pk.y, pk.r);
-    g.addColorStop(0, "#000"); g.addColorStop(0.8, "#050505"); g.addColorStop(1, "#241407");
+    g.addColorStop(0, "#000"); g.addColorStop(0.8, "#050505"); g.addColorStop(1, THEME.pocketEdge);
     ctx.beginPath(); ctx.arc(pk.x, pk.y, pk.r, 0, 7); ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = "rgba(212,175,105,.75)"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.strokeStyle = THEME.pocketRim; ctx.lineWidth = 2.5; ctx.stroke();
   });
   // aim guide + cue stick (under balls? stick above cloth, below nothing)
   if (!G.moving && !G.over && cue().active && !G.ballInHand && !net.awaitingState) drawAim();
@@ -1400,14 +1764,19 @@ function draw(){
   G.balls.forEach(function(b){ if (b.active) drawBall(b); });
   if (G.ballInHand && cue().active && !isAITurn()){
     ctx.beginPath(); ctx.arc(cue().x, cue().y, BR + 7 + Math.sin(performance.now()/280)*2, 0, 7);
-    ctx.strokeStyle = validCueSpot(cue().x, cue().y) ? "rgba(255,207,135,.9)" : "rgba(230,80,60,.95)";
+    ctx.strokeStyle = validCueSpot(cue().x, cue().y) ? THEME.bihOk : "rgba(230,80,60,.95)";
     ctx.lineWidth = 2.5; ctx.setLineDash([6,5]); ctx.stroke(); ctx.setLineDash([]);
   }
   ctx.restore();
 }
 function diamond(x, y){
-  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI/4);
-  ctx.fillRect(-3.4, -3.4, 6.8, 6.8); ctx.restore();
+  ctx.save(); ctx.translate(x, y);
+  if (THEME.decor === "pirate" || THEME.decor === "vessel" || THEME.decor === "plain"){
+    ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, 7); ctx.fill();   // coin / rivet / dot
+  } else {
+    ctx.rotate(Math.PI/4); ctx.fillRect(-3.4, -3.4, 6.8, 6.8);
+  }
+  ctx.restore();
 }
 function roundRect(x, y, w, h, r){
   ctx.beginPath();
@@ -1422,8 +1791,8 @@ function drawBallOn(c, x, y, n, r, alpha, dark){
   c.globalAlpha = alpha;
   c.beginPath(); c.arc(x, y, r, 0, 7); c.clip();
   if (n === 0){
-    c.fillStyle = "#f7f2e4"; c.fillRect(x-r, y-r, r*2, r*2);
-    if (c === ctx && (spin.x || spin.y)){ c.fillStyle = "#c0392b";
+    c.fillStyle = THEME.cueBall; c.fillRect(x-r, y-r, r*2, r*2);
+    if (c === ctx && (spin.x || spin.y)){ c.fillStyle = THEME.spinDot;
       c.beginPath(); c.arc(x + spin.x*r*0.6, y - spin.y*r*0.6, r*0.19, 0, 7); c.fill(); }
   } else if (n > 8){
     c.fillStyle = "#f7f2e4"; c.fillRect(x-r, y-r, r*2, r*2);
@@ -1447,6 +1816,10 @@ function drawBallOn(c, x, y, n, r, alpha, dark){
   c.save(); c.globalAlpha = alpha;
   c.beginPath(); c.arc(x, y, r, 0, 7);
   c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = Math.max(0.7, r * 0.08); c.stroke();
+  if (n === 8 || n === 9){   // money ball carries the theme accent ring
+    c.beginPath(); c.arc(x, y, r * 0.86, 0, 7);
+    c.strokeStyle = THEME.ballRing; c.lineWidth = Math.max(1, r * 0.11); c.stroke();
+  }
   c.restore();
 }
 function drawAim(){
@@ -1469,22 +1842,22 @@ function drawAim(){
     if (dy > 0.001) wallT = Math.min(wallT, (H-BR-c.y)/dy);
     if (dy < -0.001) wallT = Math.min(wallT, (BR-c.y)/dy);
     var endT = Math.min(bestT, wallT);
-    ctx.strokeStyle = "rgba(255,240,200,.85)"; ctx.lineWidth = 2; ctx.setLineDash([7,6]);
+    ctx.strokeStyle = THEME.aim; ctx.lineWidth = 2; ctx.setLineDash([7,6]);
     ctx.beginPath(); ctx.moveTo(c.x + dx*(BR+2), c.y + dy*(BR+2));
     ctx.lineTo(c.x + dx*endT, c.y + dy*endT); ctx.stroke(); ctx.setLineDash([]);
     if (hit && bestT <= wallT){
       var gx = c.x + dx*bestT, gy = c.y + dy*bestT;
       ctx.beginPath(); ctx.arc(gx, gy, BR, 0, 7);
-      ctx.strokeStyle = "rgba(255,240,200,.7)"; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.strokeStyle = THEME.aimGhost; ctx.lineWidth = 1.6; ctx.stroke();
       var tx = hit.x - gx, ty = hit.y - gy, tl = Math.hypot(tx, ty) || 1;
       tx /= tl; ty /= tl;
-      ctx.strokeStyle = "rgba(255,207,135,.95)"; ctx.lineWidth = 2.5;
+      ctx.strokeStyle = THEME.aimTarget; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(hit.x + tx*BR, hit.y + ty*BR);
       ctx.lineTo(hit.x + tx*(BR+64), hit.y + ty*(BR+64)); ctx.stroke();
       // cue-ball deflection (tangent)
       var dot = dx*tx + dy*ty, px = dx - dot*tx, py = dy - dot*ty, pl = Math.hypot(px, py);
       if (pl > 0.12){
-        ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2;
+        ctx.strokeStyle = THEME.aimCue; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(gx, gy);
         ctx.lineTo(gx + px/pl*44, gy + py/pl*44); ctx.stroke();
       }
@@ -1495,11 +1868,11 @@ function drawAim(){
   var sx = c.x - dx*(BR + pull), sy = c.y - dy*(BR + pull);
   var ex = c.x - dx*(BR + pull + 240), ey = c.y - dy*(BR + pull + 240);
   var grad = ctx.createLinearGradient(sx, sy, ex, ey);
-  grad.addColorStop(0, "#e8c890"); grad.addColorStop(0.55, "#b07c3f"); grad.addColorStop(1, "#3a2412");
+  grad.addColorStop(0, THEME.cue[0]); grad.addColorStop(0.55, THEME.cue[1]); grad.addColorStop(1, THEME.cue[2]);
   ctx.strokeStyle = grad; ctx.lineCap = "round";
   ctx.lineWidth = 5.5;
   ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
-  ctx.strokeStyle = "#7fb3d5"; ctx.lineWidth = 6;
+  ctx.strokeStyle = THEME.cueTip; ctx.lineWidth = 6;
   ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - dx*7, sy - dy*7); ctx.stroke();
   ctx.lineCap = "butt";
 }
@@ -2485,6 +2858,14 @@ function wireSeg(id, key, attr, after){
     });
   });
 }
+/* theme picker: applies instantly, never resets the game */
+document.querySelectorAll("#themeGrid button").forEach(function(btn){
+  btn.addEventListener("click", function(){ applyTheme(btn.getAttribute("data-theme"), true); });
+});
+document.getElementById("specThemeBtn").addEventListener("click", function(){
+  var next = THEME_ORDER[(THEME_ORDER.indexOf(currentTheme) + 1) % THEME_ORDER.length];
+  applyTheme(next, true);
+});
 wireSeg("modeSeg", "mode", "data-mode", function(){
   syncMenu();
   if (net.role === "host" && !lobby.started && sel.mode !== "practice"){
@@ -2562,6 +2943,7 @@ document.getElementById("resumeBtn").addEventListener("click", function(){
 });
 
 /* ---------------- init ---------------- */
+applyTheme(document.documentElement.dataset.theme || "velvet", false);
 newGame("8", "ai", "medium");       // a rack waits behind the menu
 renderRoster();
 resize();
